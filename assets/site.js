@@ -1072,7 +1072,7 @@
         sub.classList.remove('is-centered');
         const rects = sentEl.getClientRects();
         const anchor = rects.length > 0 ? rects[0] : sentEl.getBoundingClientRect();
-        const lineTop = Math.max(0, anchor.bottom - hostRect.top + 1);
+        const lineTop = Math.max(0, anchor.bottom - hostRect.top + 0);
         const lineLeft = Math.max(0, Math.min(anchor.left - hostRect.left, Math.max(0, hostRect.width - 140)));
         sub.style.top = `${lineTop.toFixed(1)}px`;
         sub.style.left = `${lineLeft.toFixed(1)}px`;
