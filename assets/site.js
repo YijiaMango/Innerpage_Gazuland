@@ -961,8 +961,8 @@
         return;
       }
 
-      // 依中文逗號、分號、句末標點「，；。！？（含後引號）」切分成短句 span
-      const sentRegex = /([^，；。！？]+[，；。！？][」』”’]?)/g;
+      // 依中文句末標點「。！？（含後引號）」精準切分成單句 span（對齊英文句號，絕不錯位）
+      const sentRegex = /([^。！？]+[。！？][」』”’]?)/g;
       const text = el.textContent;
       const rawMatches = text.match(sentRegex);
       if (!rawMatches || rawMatches.length <= 1 || el.querySelector('strong, a, em')) {
@@ -975,13 +975,13 @@
         let sentIdx = 0;
         textNodes.forEach((tn) => {
           const val = tn.nodeValue;
-          const parts = val.split(/([，；。！？][」』”’]?)/);
+          const parts = val.split(/([。！？][」』”’]?)/);
           if (parts.length <= 1) return;
           const frag = document.createDocumentFragment();
           let buf = '';
           for (let i = 0; i < parts.length; i++) {
             buf += parts[i];
-            if (/[，；。！？][」』”’]?$/.test(parts[i])) {
+            if (/[。！？][」』”’]?$/.test(parts[i])) {
               const s = document.createElement('span');
               s.className = 'gazu-sent';
               s.dataset.enLine = enSents[Math.min(sentIdx, enSents.length - 1)] || '';
@@ -1099,7 +1099,7 @@
       }
     }
 
-    fetch(`${root}data/en-blocks.json?v=5`)
+    fetch(`${root}data/en-blocks.json?v=6`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!json) return;
