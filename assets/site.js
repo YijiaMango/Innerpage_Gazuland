@@ -1036,31 +1036,26 @@
 
     function openSentence(sentEl) {
       if (!sentEl || sentEl === activeSent || body.classList.contains('is-admin')) return;
-      const host = sentEl.closest('.gazu-line-host');
-      if (!host) return;
-      if (activeSent) activeSent.classList.remove('is-sent-active');
-      if (activeHost && activeHost !== host) closeHost(activeHost);
+      if (activeSent) closeSentence(activeSent);
 
       activeSent = sentEl;
-      activeHost = host;
+      activeHost = sentEl.closest('.gazu-line-host');
       sentEl.classList.add('is-sent-active');
 
-      let sub = host.querySelector(':scope > .gazu-line-sub');
+      let sub = sentEl.querySelector(':scope > .gazu-line-sub');
       if (!sub) {
         sub = document.createElement('span');
         sub.className = 'gazu-line-sub';
         sub.setAttribute('aria-hidden', 'true');
-        host.appendChild(sub);
+        sentEl.appendChild(sub);
       }
-      host.classList.add('is-line-on');
       scrambleSentence(sub, sentEl.dataset.enLine || '');
     }
 
-    function closeHost(host) {
-      if (!host) return;
-      host.classList.remove('is-line-on');
-      host.querySelectorAll('.is-sent-active').forEach((s) => s.classList.remove('is-sent-active'));
-      const sub = host.querySelector(':scope > .gazu-line-sub');
+    function closeSentence(sentEl) {
+      if (!sentEl) return;
+      sentEl.classList.remove('is-sent-active');
+      const sub = sentEl.querySelector(':scope > .gazu-line-sub');
       if (sub) {
         const t = activeTimers.get(sub);
         if (t) {
@@ -1068,10 +1063,15 @@
           activeTimers.delete(sub);
         }
       }
-      if (activeHost === host) {
-        activeHost = null;
+      if (activeSent === sentEl) {
         activeSent = null;
+        activeHost = null;
       }
+    }
+
+    function closeHost(host) {
+      if (!host) return;
+      host.querySelectorAll('.is-sent-active').forEach((s) => closeSentence(s));
     }
 
     fetch(`${root}data/en-blocks.json?v=3`)
