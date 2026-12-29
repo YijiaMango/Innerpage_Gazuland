@@ -100,13 +100,14 @@ img {
 .brand {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   white-space: nowrap;
 }
 
 .brand-glyph {
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 1.45rem;
-  letter-spacing: 0.12em;
+  font-size: clamp(1rem, 3.6vw, 1.4rem);
+  letter-spacing: 0.08em;
   line-height: 1;
   color: var(--ink);
   transition: color 0.2s ease;
