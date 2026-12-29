@@ -50,11 +50,45 @@
     const toggle = el.querySelector('.nav-toggle');
     const nav = el.querySelector('.site-nav');
     if (toggle && nav) {
+      const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      let scrambleTimer = null;
+
+      function scrambleToggleText(target) {
+        if (scrambleTimer) {
+          clearInterval(scrambleTimer);
+          scrambleTimer = null;
+        }
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) {
+          toggle.textContent = target;
+          return;
+        }
+        let step = 0;
+        const totalSteps = target.length + 5;
+        scrambleTimer = setInterval(() => {
+          step += 1;
+          let out = '';
+          for (let i = 0; i < target.length; i++) {
+            if (step > i + 4) {
+              out += target[i];
+            } else {
+              out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+            }
+          }
+          toggle.textContent = out;
+          if (step >= totalSteps) {
+            clearInterval(scrambleTimer);
+            scrambleTimer = null;
+            toggle.textContent = target;
+          }
+        }, 32);
+      }
+
       toggle.addEventListener('click', () => {
         const open = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? '關閉目錄' : '開啟目錄');
-        toggle.textContent = open ? 'CLOSE' : 'MENU';
+        scrambleToggleText(open ? 'CLOSE' : 'MENU');
       });
     }
   }
