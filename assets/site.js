@@ -915,16 +915,19 @@
     /* 中文內文：滑鼠圓圈範圍內隨機輕閃星軌文後還原原字（零排版推動、零錯位） */
     const ZH_SHIMMER_SKIP = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'OPTION', 'SVG', 'PATH', 'CODE', 'IMG']);
     let shimmerChars = [];
+    let shimmerObserver = null;
+    let rewrapTimer = null;
 
     function wrapChineseChars() {
-      if (body.classList.contains('is-admin')) return;
+      if (body.classList.contains('is-admin') || isTransitioning) return;
+      if (shimmerObserver) shimmerObserver.disconnect();
       const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           const val = node.nodeValue;
           if (!val || !/[\u4e00-\u9fff]/.test(val)) return NodeFilter.FILTER_REJECT;
           const p = node.parentElement;
           if (!p || ZH_SHIMMER_SKIP.has(p.tagName)) return NodeFilter.FILTER_REJECT;
-          if (p.closest('.gazu-zh-ch, .brand-glyph, .nav-toggle, [contenteditable="true"], .cms-bar, .cms-panel')) {
+          if (p.closest('.gazu-zh-ch, .drift-char, .brand-glyph, .nav-toggle, [contenteditable="true"], .cms-bar, .cms-panel')) {
             return NodeFilter.FILTER_REJECT;
           }
           return NodeFilter.FILTER_ACCEPT;
@@ -933,31 +936,36 @@
       const nodes = [];
       let n;
       while ((n = walker.nextNode())) nodes.push(n);
-      nodes.forEach((tn) => {
-        const text = tn.nodeValue;
-        const frag = document.createDocumentFragment();
-        for (const ch of text) {
-          if (/[\u4e00-\u9fff]/.test(ch)) {
-            const sp = document.createElement('span');
-            sp.className = 'gazu-zh-ch';
-            sp.dataset.zh = ch;
-            sp.textContent = ch;
-            frag.appendChild(sp);
-          } else {
-            frag.appendChild(document.createTextNode(ch));
+      if (nodes.length > 0) {
+        nodes.forEach((tn) => {
+          const text = tn.nodeValue;
+          const frag = document.createDocumentFragment();
+          for (const ch of text) {
+            if (/[\u4e00-\u9fff]/.test(ch)) {
+              const sp = document.createElement('span');
+              sp.className = 'gazu-zh-ch';
+              sp.dataset.zh = ch;
+              sp.textContent = ch;
+              frag.appendChild(sp);
+            } else {
+              frag.appendChild(document.createTextNode(ch));
+            }
           }
-        }
-        if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
-      });
+          if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+        });
+      }
       shimmerChars = Array.from(mainEl.querySelectorAll('.gazu-zh-ch'));
+      if (shimmerObserver) {
+        shimmerObserver.observe(mainEl, { childList: true, subtree: true });
+      }
     }
 
-    function flashChar(el) {
-      if (el.dataset.flashing === '1' || Math.random() > 0.34) return;
+    function flashChar(el, prob, widthPx) {
+      if (el.dataset.flashing === '1' || Math.random() > prob) return;
       el.dataset.flashing = '1';
-      const w = el.getBoundingClientRect().width;
-      if (w > 0) el.style.width = `${w}px`;
+      if (widthPx > 0) el.style.width = `${widthPx}px`;
       el.classList.add('is-locked', 'is-glyph');
+      el.textContent = SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
       let ticks = 0;
       const total = 3 + Math.floor(Math.random() * 3);
       const t = setInterval(() => {
@@ -974,8 +982,10 @@
       }, 65);
     }
 
-    function triggerShimmerAt(px, py) {
+    function triggerShimmerAt(px, py, prob) {
+      if (shimmerChars.length === 0) wrapChineseChars();
       const R = 58;
+      const hits = [];
       for (let i = 0; i < shimmerChars.length; i++) {
         const el = shimmerChars[i];
         if (!el.isConnected) continue;
@@ -984,9 +994,26 @@
         const cx = (r.left + r.right) / 2;
         const cy = (r.top + r.bottom) / 2;
         if (Math.hypot(cx - px, cy - py) <= R) {
-          flashChar(el);
+          hits.push([el, r.width]);
         }
       }
+      for (let i = 0; i < hits.length; i++) {
+        const [el, w] = hits[i];
+        flashChar(el, prob, w);
+      }
+    }
+
+    if (typeof MutationObserver !== 'undefined') {
+      shimmerObserver = new MutationObserver((mutations) => {
+        if (body.classList.contains('is-admin') || isTransitioning) return;
+        const hasNewContent = mutations.some((m) => m.addedNodes && m.addedNodes.length > 0);
+        if (!hasNewContent) return;
+        if (rewrapTimer) clearTimeout(rewrapTimer);
+        rewrapTimer = setTimeout(() => {
+          rewrapTimer = null;
+          wrapChineseChars();
+        }, 60);
+      });
     }
 
     wrapChineseChars();
@@ -1002,7 +1029,7 @@
         shimmerPending = true;
         requestAnimationFrame(() => {
           shimmerPending = false;
-          triggerShimmerAt(lastX, lastY);
+          triggerShimmerAt(lastX, lastY, 0.34);
         });
       }
     }, { passive: true });
@@ -1010,7 +1037,7 @@
     document.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
       if (e.target.closest('a, button, [contenteditable="true"], .site-nav')) return;
-      triggerShimmerAt(e.clientX, e.clientY);
+      triggerShimmerAt(e.clientX, e.clientY, 0.55);
     }, { passive: true });
   }
 
