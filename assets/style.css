@@ -1350,7 +1350,7 @@ body.is-admin {
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--dx, -36px), var(--dy, -3px), 0);
+    transform: translate3d(var(--dx, -52px), var(--dy, -4px), 0);
   }
 }
 
