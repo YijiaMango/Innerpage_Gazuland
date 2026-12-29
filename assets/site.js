@@ -31,8 +31,7 @@
     el.className = 'site-header';
     el.innerHTML = `
       <div class="header-inner">
-        <a class="brand" href="${root}">
-          <span class="brand-title">戈茲島</span>
+        <a class="brand" href="${root}" aria-label="戈茲島 Gazuland">
           <span class="brand-glyph">GAZULAND</span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">目錄</button>

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css?v=3">
+  <link rel="stylesheet" href="../assets/style.css?v=4">
 </head>
 <body data-root="../" data-page="glyphs">
   <header id="site-header"></header>
@@ -20,35 +20,27 @@
       </div>
       <h1 class="masthead-title">星軌文與生活</h1>
       <p class="masthead-lead">
-        出現在器物、標牌與日常工藝裡的字形與生活痕跡。
+        出現在器物、標牌與日常工藝裡的符號與生活痕跡。
       </p>
     </header>
 
     <section class="chapter-band">
       <div class="chapter-side">
         <span class="num">05.1</span>
-        <h2 class="chapter-heading">字形試寫</h2>
+        <h2 class="chapter-heading">星軌文</h2>
       </div>
       <div class="chapter-body">
-        <label class="num" for="specimen-input" style="display:block; margin-bottom:0.4rem;">TYPE SPECIMEN &mdash; A–Z / 0–9</label>
-        <input id="specimen-input" class="specimen-input" type="text" value="GAZULAND" placeholder="輸入英文字母或數字">
-        <div id="specimen-stage" class="specimen-stage gazu-glyph">GAZULAND</div>
+        <p>內容建構中。</p>
+        <figure class="media-frame">
+          <div class="media-box"></div>
+          <figcaption class="media-caption">Plate 05.1 &mdash; 字形與符號預留</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="chapter-band">
       <div class="chapter-side">
         <span class="num">05.2</span>
-        <h2 class="chapter-heading">三十六字形</h2>
-      </div>
-      <div class="chapter-body">
-        <div id="specimen-grid" class="specimen-grid"></div>
-      </div>
-    </section>
-
-    <section class="chapter-band">
-      <div class="chapter-side">
-        <span class="num">05.3</span>
         <h2 class="chapter-heading">日常與器物</h2>
       </div>
       <div class="chapter-body">
@@ -60,30 +52,6 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="../assets/site.js?v=3"></script>
-  <script>
-    const input = document.getElementById('specimen-input');
-    const stage = document.getElementById('specimen-stage');
-    const grid = document.getElementById('specimen-grid');
-
-    if (input && stage) {
-      input.addEventListener('input', (e) => {
-        stage.textContent = e.target.value || '\u00A0';
-      });
-    }
-
-    if (grid) {
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890'.split('');
-      grid.innerHTML = chars
-        .map(
-          (ch) => `
-          <div class="specimen-cell">
-            <div class="specimen-glyph">${ch}</div>
-            <div class="specimen-char">${ch}</div>
-          </div>`
-        )
-        .join('');
-    }
-  </script>
+  <script src="../assets/site.js?v=4"></script>
 </body>
 </html>
