@@ -92,7 +92,142 @@
     `;
   }
 
+  /* ---------- 頁面切換：文字飄散轉場 ---------- */
+  const splitOriginals = [];
+  let isTransitioning = false;
+
+  function splitElementToDriftChars(el, baseDelay) {
+    if (!el || el.dataset.driftSplit === '1') return false;
+    if (el.isContentEditable || el.querySelector('textarea, input, [contenteditable="true"]')) return false;
+    const text = el.textContent;
+    if (!text || !text.trim()) return false;
+
+    splitOriginals.push({ el, html: el.innerHTML });
+    el.dataset.driftSplit = '1';
+
+    const frag = document.createDocumentFragment();
+    const chars = Array.from(text);
+    const step = Math.min(22, 130 / Math.max(chars.length, 1));
+
+    chars.forEach((ch, idx) => {
+      if (ch === ' ') {
+        frag.appendChild(document.createTextNode(' '));
+        return;
+      }
+      const span = document.createElement('span');
+      span.className = 'drift-char';
+      span.textContent = ch;
+
+      /* 輕微向右上方隨風飄散的有機偏移 */
+      const seed = (idx * 37 + ch.charCodeAt(0) * 13) % 100;
+      const dx = 8 + (seed % 24);
+      const dy = -(12 + ((seed * 7) % 26));
+      const rot = -5 + (seed % 12);
+      const delay = Math.round(baseDelay + idx * step);
+
+      span.style.setProperty('--dx', `${dx}px`);
+      span.style.setProperty('--dy', `${dy}px`);
+      span.style.setProperty('--rot', `${rot}deg`);
+      span.style.setProperty('--delay', `${delay}ms`);
+      frag.appendChild(span);
+    });
+
+    el.innerHTML = '';
+    el.appendChild(frag);
+    return true;
+  }
+
+  function restoreAfterTransition() {
+    isTransitioning = false;
+    body.classList.remove('is-leaving');
+    while (splitOriginals.length > 0) {
+      const item = splitOriginals.pop();
+      item.el.innerHTML = item.html;
+      delete item.el.dataset.driftSplit;
+    }
+    document.querySelectorAll('.drift-block').forEach((el) => {
+      el.classList.remove('drift-block');
+      el.style.removeProperty('--delay');
+    });
+  }
+
+  function runDriftTransition(targetHref) {
+    if (isTransitioning) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      window.location.href = targetHref;
+      return;
+    }
+
+    isTransitioning = true;
+
+    /* 1. 左上角字體標題與主標題：逐字飄散 */
+    const glyphTargets = document.querySelectorAll(
+      '.brand-glyph, .home-title, .masthead-title, .chapter-heading, .index-name'
+    );
+    glyphTargets.forEach((el, idx) => {
+      const delay = Math.min(idx * 24, 90);
+      if (!splitElementToDriftChars(el, delay)) {
+        el.classList.add('drift-block');
+        el.style.setProperty('--delay', `${delay}ms`);
+      }
+    });
+
+    /* 2. 段落、畫幅與目錄說明：輕霧上浮淡出 */
+    const blockTargets = document.querySelectorAll(
+      '.home-eyebrow, .home-lead, .hero-canvas, .index-header, .index-summary, .index-en, .index-arrow, .masthead-meta, .masthead-lead, .chapter-body, .chapter-side .num, .chapter-pager'
+    );
+    blockTargets.forEach((el, idx) => {
+      el.classList.add('drift-block');
+      el.style.setProperty('--delay', `${Math.min(idx * 18, 120)}ms`);
+    });
+
+    /* 強制重排後啟動動畫 */
+    void body.offsetWidth;
+    body.classList.add('is-leaving');
+
+    window.setTimeout(() => {
+      window.location.href = targetHref;
+    }, 430);
+  }
+
+  function setupPageTransitions() {
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.target.closest('[contenteditable="true"], textarea, input, button')) return;
+
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+      if (link.target && link.target !== '_self') return;
+      if (link.hasAttribute('download')) return;
+
+      const rawHref = link.getAttribute('href');
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+      let url;
+      try {
+        url = new URL(link.href, window.location.href);
+      } catch (_) {
+        return;
+      }
+
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+      e.preventDefault();
+      runDriftTransition(url.href);
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted || body.classList.contains('is-leaving')) {
+        restoreAfterTransition();
+      }
+    });
+  }
+
   renderHeader();
   renderPager();
   renderFooter();
+  setupPageTransitions();
 })();

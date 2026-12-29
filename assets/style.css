@@ -813,6 +813,98 @@ body.is-admin {
 }
 
 /* =========================================================
+   頁面切換轉場（文字飄散與凝聚浮現）
+   ========================================================= */
+@keyframes gazu-settle-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes gazu-char-drift {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 16px), var(--dy, -22px), 0) rotate(var(--rot, 3deg)) scale(1.04);
+    filter: blur(6px);
+  }
+}
+
+@keyframes gazu-block-drift {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -16px, 0);
+    filter: blur(6px);
+  }
+}
+
+.brand-glyph {
+  animation: gazu-settle-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-main > * {
+  animation: gazu-settle-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-main > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.page-main > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.page-main > *:nth-child(4) {
+  animation-delay: 0.17s;
+}
+
+.drift-char {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+body.is-leaving .drift-char {
+  animation: gazu-char-drift 0.44s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0ms) forwards;
+}
+
+body.is-leaving .drift-block {
+  will-change: transform, opacity, filter;
+  animation: gazu-block-drift 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--delay, 0ms) forwards;
+}
+
+body.is-leaving .site-nav a {
+  opacity: 0.45;
+  transition: opacity 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-glyph,
+  .page-main > *,
+  body.is-leaving .drift-char,
+  body.is-leaving .drift-block {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
+/* =========================================================
    響應式排版
    ========================================================= */
 @media (max-width: 860px) {
