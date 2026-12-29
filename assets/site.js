@@ -888,8 +888,128 @@
     if (!mainEl) return;
 
     let enData = null;
+    let activeSent = null;
     let activeHost = null;
     let touchTimer = null;
+
+    function scrambleSentence(targetEl, targetText) {
+      if (!targetEl) return;
+      const prevTimer = activeTimers.get(targetEl);
+      if (prevTimer) {
+        clearInterval(prevTimer);
+        activeTimers.delete(targetEl);
+      }
+      const len = targetText.length;
+      if (len === 0) {
+        targetEl.textContent = '';
+        return;
+      }
+      let frame = 0;
+      const totalFrames = 14;
+      const timer = setInterval(() => {
+        frame += 1;
+        const settledRatio = frame / totalFrames;
+        let out = '';
+        for (let i = 0; i < len; i++) {
+          const ch = targetText[i];
+          if (ch === ' ') {
+            out += ' ';
+          } else if (i / len < settledRatio - 0.18 || frame >= totalFrames) {
+            out += ch;
+          } else {
+            out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          }
+        }
+        targetEl.textContent = out;
+        if (frame >= totalFrames) {
+          clearInterval(timer);
+          activeTimers.delete(targetEl);
+          targetEl.textContent = targetText;
+        }
+      }, 28);
+      activeTimers.set(targetEl, timer);
+    }
+
+    function splitParagraphToSentences(el, enSents) {
+      if (!enSents || enSents.length === 0) return;
+      if (el.dataset.gazuBound === '1') return;
+      el.dataset.gazuBound = '1';
+      el.classList.add('gazu-line-host');
+
+      // 單句區塊或標題直接綁定
+      if (enSents.length === 1 || el.tagName === 'H1' || el.tagName === 'H2') {
+        const line = enSents.join(' ');
+        el.dataset.enLine = line;
+        el.classList.add('gazu-sent');
+        return;
+      }
+
+      // 依中文句末標點「。！？（含後引號）」切分成單句 span
+      const sentRegex = /([^。！？]+[。！？][」』”’]?)/g;
+      const text = el.textContent;
+      const rawMatches = text.match(sentRegex);
+      if (!rawMatches || rawMatches.length <= 1 || el.querySelector('strong, a, em')) {
+        // 若含內嵌元素仍保留簡潔切分：只對純文字節點分段，或綁定整句
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (n.nodeValue && n.nodeValue.trim()) textNodes.push(n);
+        }
+        let sentIdx = 0;
+        textNodes.forEach((tn) => {
+          const val = tn.nodeValue;
+          const parts = val.split(/([。！？][」』”’]?)/);
+          if (parts.length <= 1) return;
+          const frag = document.createDocumentFragment();
+          let buf = '';
+          for (let i = 0; i < parts.length; i++) {
+            buf += parts[i];
+            if (/[。！？][」』”’]?$/.test(parts[i])) {
+              const s = document.createElement('span');
+              s.className = 'gazu-sent';
+              s.dataset.enLine = enSents[Math.min(sentIdx, enSents.length - 1)] || '';
+              s.textContent = buf;
+              frag.appendChild(s);
+              buf = '';
+              sentIdx += 1;
+            }
+          }
+          if (buf.trim()) {
+            const s = document.createElement('span');
+            s.className = 'gazu-sent';
+            s.dataset.enLine = enSents[Math.min(sentIdx, enSents.length - 1)] || '';
+            s.textContent = buf;
+            frag.appendChild(s);
+          } else if (buf) {
+            frag.appendChild(document.createTextNode(buf));
+          }
+          if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+        });
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      let pos = 0;
+      rawMatches.forEach((seg, idx) => {
+        const start = text.indexOf(seg, pos);
+        if (start > pos) {
+          frag.appendChild(document.createTextNode(text.slice(pos, start)));
+        }
+        const sp = document.createElement('span');
+        sp.className = 'gazu-sent';
+        const mappedIdx = Math.min(enSents.length - 1, Math.round((idx / Math.max(1, rawMatches.length - 1)) * (enSents.length - 1)));
+        sp.dataset.enLine = enSents[mappedIdx];
+        sp.textContent = seg;
+        frag.appendChild(sp);
+        pos = start + seg.length;
+      });
+      if (pos < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(pos)));
+      }
+      el.textContent = '';
+      el.appendChild(frag);
+    }
 
     function bindBlocks() {
       if (!enData || body.classList.contains('is-admin')) return;
@@ -905,22 +1025,27 @@
       ];
 
       groups.forEach(([key, nodes]) => {
-        const lines = pageBlocks[key] || [];
+        const blockList = pageBlocks[key] || [];
         nodes.forEach((el, idx) => {
-          if (el.dataset.gazuBound === '1') return;
-          const line = lines[idx];
-          if (!line) return;
-          el.dataset.gazuBound = '1';
-          el.dataset.enLine = line;
-          el.classList.add('gazu-line-host');
+          const sents = blockList[idx];
+          if (Array.isArray(sents) && sents.length > 0) {
+            splitParagraphToSentences(el, sents);
+          }
         });
       });
     }
 
-    function openLine(host) {
-      if (!host || host === activeHost || body.classList.contains('is-admin')) return;
-      if (activeHost) closeLine(activeHost);
+    function openSentence(sentEl) {
+      if (!sentEl || sentEl === activeSent || body.classList.contains('is-admin')) return;
+      const host = sentEl.closest('.gazu-line-host');
+      if (!host) return;
+      if (activeSent) activeSent.classList.remove('is-sent-active');
+      if (activeHost && activeHost !== host) closeHost(activeHost);
+
+      activeSent = sentEl;
       activeHost = host;
+      sentEl.classList.add('is-sent-active');
+
       let sub = host.querySelector(':scope > .gazu-line-sub');
       if (!sub) {
         sub = document.createElement('span');
@@ -929,18 +1054,13 @@
         host.appendChild(sub);
       }
       host.classList.add('is-line-on');
-      // 限制單次解碼字數上限保持流暢（整句仍完整顯示）
-      const target = host.dataset.enLine || '';
-      if (target.length <= 60) {
-        scrambleGlyph(sub, target, 24, false);
-      } else {
-        sub.textContent = target;
-      }
+      scrambleSentence(sub, sentEl.dataset.enLine || '');
     }
 
-    function closeLine(host) {
+    function closeHost(host) {
       if (!host) return;
       host.classList.remove('is-line-on');
+      host.querySelectorAll('.is-sent-active').forEach((s) => s.classList.remove('is-sent-active'));
       const sub = host.querySelector(':scope > .gazu-line-sub');
       if (sub) {
         const t = activeTimers.get(sub);
@@ -949,10 +1069,13 @@
           activeTimers.delete(sub);
         }
       }
-      if (activeHost === host) activeHost = null;
+      if (activeHost === host) {
+        activeHost = null;
+        activeSent = null;
+      }
     }
 
-    fetch(`${root}data/en-blocks.json?v=1`)
+    fetch(`${root}data/en-blocks.json?v=2`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!json) return;
@@ -981,8 +1104,8 @@
         }
         return;
       }
-      const host = e.target.closest('.gazu-line-host');
-      if (host) openLine(host);
+      const sent = e.target.closest('.gazu-sent');
+      if (sent) openSentence(sent);
     });
 
     document.addEventListener('pointerout', (e) => {
@@ -996,22 +1119,22 @@
         }
       }
       if (activeHost && (!rel || !activeHost.contains(rel))) {
-        closeLine(activeHost);
+        closeHost(activeHost);
       }
     });
 
-    /* 手機版：輕點句子下方展開整句英文星軌文，約 3.2 秒後自動收合 */
+    /* 手機版：輕點單一句子，展開該句英文星軌文並隨機解碼 */
     document.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
       if (e.target.closest('a, button, [contenteditable="true"], .site-nav')) return;
-      const host = e.target.closest('.gazu-line-host');
-      if (!host) return;
+      const sent = e.target.closest('.gazu-sent');
+      if (!sent) return;
       if (touchTimer) clearTimeout(touchTimer);
-      openLine(host);
+      openSentence(sent);
       touchTimer = setTimeout(() => {
-        closeLine(host);
+        if (activeHost) closeHost(activeHost);
         touchTimer = null;
-      }, 3200);
+      }, 3600);
     }, { passive: true });
   }
 
