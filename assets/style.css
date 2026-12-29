@@ -254,7 +254,6 @@ img {
   aspect-ratio: 1 / 1;
   object-fit: contain;
   justify-self: end;
-  filter: drop-shadow(0 10px 26px rgba(28, 30, 27, 0.08));
 }
 
 .home-title {
@@ -948,7 +947,6 @@ a .gazu-term {
   width: min(100%, 560px);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 18px 34px rgba(28, 30, 27, 0.1));
 }
 
 .hero-canvas.is-island .hero-canvas-caption {
@@ -992,7 +990,7 @@ a .gazu-term {
 .media-box.has-image:has(img[src*="gazuland-logo"]) {
   aspect-ratio: auto;
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   padding: 0.75rem 0;
 }
 
@@ -1001,13 +999,12 @@ a .gazu-term {
   height: auto;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  filter: drop-shadow(0 12px 28px rgba(28, 30, 27, 0.1));
 }
 
 .media-box.has-image:has(img[src*="gazuland-island"]) {
   aspect-ratio: auto;
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   padding: 0.75rem 0;
 }
 
@@ -1015,7 +1012,11 @@ a .gazu-term {
   width: min(100%, 480px);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 16px 32px rgba(28, 30, 27, 0.1));
+}
+
+.media-frame:has(img[src*="gazuland-logo"]) .media-caption,
+.media-frame:has(img[src*="gazuland-island"]) .media-caption {
+  text-align: center;
 }
 
 body.is-admin {
