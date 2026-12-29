@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>公路站點｜戈茲島 Gazuland</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="route" data-layer="L3">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <div id="broadcast-strip"></div>
+
+    <div class="route-bar">
+      <div class="route-path">NODE: <strong>GAZU://L3-CORE/ROUTE-22</strong></div>
+      <div>分頁狀態：基礎框架（22 站表層總表完成・單站頁預留中）</div>
+    </div>
+
+    <div class="page-head">
+      <div class="page-kicker">ROAD ARC EP00–21 &bull; 六卷動線與站點</div>
+      <h1>公路站點與六卷動線</h1>
+      <p>
+        遵循「表層科幻標題、戲牌處境沉底」原則：預設呈現的是島內真實的站點與生活處境；若想對照底蘊結構，可開啟下方的「底蘊檢視」開關。
+      </p>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">六卷結構總覽</h2>
+        <span class="section-note">00 跨線 → 09 自觀 → 11 異本有代價 → 16 創戲 → 20 斷捨離 → 21 不解仍休息</span>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <h3>卷 I｜墜邊與代謝 <span class="badge">EP00–03</span></h3>
+          <p>換氣 → 重才裝得下 → 霧裡握緊 → 吃完再走。</p>
+          <p><strong>底蘊一問：</strong>我在哪裡？</p>
+        </div>
+        <div class="card">
+          <h3>卷 II｜標片與目光 <span class="badge">EP04–09</span></h3>
+          <p>硬路與軟路 → 現在知道的 → 今天不用你 → 有人看 → 你只是痛了 → 先帶著它。</p>
+          <p><strong>底蘊一問：</strong>我是誰？</p>
+        </div>
+        <div class="card">
+          <h3>卷 III｜參數與更深 <span class="badge">EP10–15</span></h3>
+          <p>幾何還在 → 三版加起來 → 眼淚倒流 → 看不懂≠沒有 → 你覺得呢 → 需要。</p>
+          <p><strong>底蘊一問：</strong>我們怎麼一起？規則一定如此嗎？</p>
+        </div>
+        <div class="card">
+          <h3>卷 IV–VI｜殼層與午覺 <span class="badge">EP16–21</span></h3>
+          <p>先有這些路 → 看得到腳下 → 邊怕邊走 → 休息三分鐘 → 東西可以不在 → 今天先睡午覺。</p>
+          <p><strong>底蘊一問：</strong>沒有既定參數之後？</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">EP00–21 站點總表</h2>
+        <span class="section-note">主線始終在島；EP09＝舊維修觀測廊（島內），EP21＝外緣殼層破口</span>
+      </div>
+
+      <div class="toolbar">
+        <span class="section-note">預設顯示科幻表層（站點與物件名），避免把旅程讀成牌義課。</span>
+        <button type="button" class="btn" id="toggle-subtext">顯示底蘊對照（大阿爾克那）</button>
+      </div>
+
+      <div class="table-wrap" id="route-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>EP</th>
+              <th>表層標題</th>
+              <th>公路站點</th>
+              <th>駐站居民</th>
+              <th>關鍵物件／變動</th>
+              <th class="subtext-col">底蘊牌位（沉底）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">00</td><td>換氣</td><td>邊界斷崖 Zone-00</td><td>拉縮</td><td>黃碎片（金黃）</td><td class="subtext-col">00 愚者</td></tr>
+            <tr><td class="mono">01</td><td>重，才裝得下</td><td>廢棄物轉化廠・冰箱人工坊</td><td>冰箱人</td><td>背包</td><td class="subtext-col">01 魔術師</td></tr>
+            <tr><td class="mono">02</td><td>霧裡握緊</td><td>水循環迴廊・迷霧</td><td>沙沙</td><td>透明管片</td><td class="subtext-col">02 女祭司</td></tr>
+            <tr><td class="mono">03</td><td>吃完再走</td><td>青嘎溫室</td><td>青嘎</td><td>種子＋缺角石</td><td class="subtext-col">03 皇后</td></tr>
+            <tr><td class="mono">04</td><td>硬路與軟路</td><td>皇帝之牆</td><td>喔帝</td><td>重排牆標／旅人木牌</td><td class="subtext-col">04 皇帝</td></tr>
+            <tr><td class="mono">05</td><td>現在知道的</td><td>閱覽室</td><td>火德</td><td>眼鏡</td><td class="subtext-col">05 教皇</td></tr>
+            <tr><td class="mono">06</td><td>今天不用你</td><td>發哥休息站・後台</td><td>發哥</td><td>寄放掛牌</td><td class="subtext-col">06 戀人</td></tr>
+            <tr><td class="mono">07</td><td>有人看</td><td>戰車噴口軌道</td><td>高先生</td><td>軌道號碼牌</td><td class="subtext-col">07 戰車</td></tr>
+            <tr><td class="mono">08</td><td>你只是痛了</td><td>輻射洩漏區</td><td>鳥窩人</td><td>灼黑金屬片</td><td class="subtext-col">08 力量</td></tr>
+            <tr><td class="mono">09</td><td>先帶著它</td><td>舊維修觀測廊（島內自觀）</td><td>尖咻咻</td><td>收起的黃碎片（仍黃）</td><td class="subtext-col">09 隱者</td></tr>
+            <tr><td class="mono">10</td><td>幾何還在</td><td>命運攪拌場</td><td>豆腐龍</td><td>金色魚卵</td><td class="subtext-col">10 命運之輪</td></tr>
+            <tr><td class="mono">11</td><td>三版加起來是十五</td><td>平衡之庭</td><td>啞啞呵</td><td>玻璃珠</td><td class="subtext-col">11 正義</td></tr>
+            <tr><td class="mono">12</td><td>眼淚倒流</td><td>倒吊森林</td><td>吊面人</td><td>倒置維修圖</td><td class="subtext-col">12 倒吊人</td></tr>
+            <tr><td class="mono">13</td><td>看不懂≠沒有</td><td>腐殖沼澤（轉化廠深層）</td><td>大嘎嘎</td><td>半死種子；黃碎片→灰底凹痕</td><td class="subtext-col">13 死神</td></tr>
+            <tr><td class="mono">14</td><td>你覺得呢</td><td>煉金角</td><td>所力木</td><td>穩定混合液</td><td class="subtext-col">14 節制</td></tr>
+            <tr><td class="mono">15</td><td>需要</td><td>無名氏巢穴</td><td>無名氏</td><td>黑電池（只記住不拿走）</td><td class="subtext-col">15 惡魔</td></tr>
+            <tr><td class="mono">16</td><td>先有這些路</td><td>老舊集會所</td><td>魯花</td><td>三維投影（只記住）</td><td class="subtext-col">16 高塔</td></tr>
+            <tr><td class="mono">17</td><td>看得到腳下</td><td>全景觀測甲板（殼外）</td><td>蝦米</td><td>熄滅中星光標</td><td class="subtext-col">17 星星</td></tr>
+            <tr><td class="mono">18</td><td>邊怕邊走</td><td>夢境迷霧</td><td>白比</td><td>投影零件</td><td class="subtext-col">18 月亮</td></tr>
+            <tr><td class="mono">19</td><td>休息三分鐘</td><td>烈日通道</td><td>大大</td><td>共同遮陽帽（掛回收樁）</td><td class="subtext-col">19 太陽</td></tr>
+            <tr><td class="mono">20</td><td>東西可以不在</td><td>逃生艙甲板・載重線</td><td>昆布鼠</td><td>物件全卸，只留種子與拉拉中</td><td class="subtext-col">20 審判</td></tr>
+            <tr><td class="mono">21</td><td>今天先睡午覺</td><td>外緣殼層・天幕破口</td><td>啞拉中</td><td>種下的種子；缺角石＝不解石子</td><td class="subtext-col">21 世界</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">未來擴充大綱（待填項目）</h2>
+      </div>
+      <div class="grid-3">
+        <div class="slot-card">
+          <h3>單站點展開詳頁 <span class="badge badge-draft">預留</span></h3>
+          <ul class="slot-list">
+            <li>每一站獨立呈現光影、聲景、廣播詞與故事節錄</li>
+            <li>標示星軌殘符在該集的入鏡方式</li>
+          </ul>
+        </div>
+        <div class="slot-card">
+          <h3>視覺化公路路線圖 <span class="badge badge-draft">預留</span></h3>
+          <ul class="slot-list">
+            <li>把 22 站疊在 L1–L4 剖面動線上</li>
+            <li>顯示四核過場穿插的節點位置</li>
+          </ul>
+        </div>
+        <div class="slot-card">
+          <h3>00 ↔ 21 閉環對照 <span class="badge badge-draft">預留</span></h3>
+          <ul class="slot-list">
+            <li>對照開場「泥土在換氣，他跨出去了」與終局「不解像小石子，他睡午覺了」</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../assets/site.js"></script>
+  <script>
+    const btn = document.getElementById('toggle-subtext');
+    const wrap = document.getElementById('route-table-wrap');
+    if (btn && wrap) {
+      btn.addEventListener('click', () => {
+        const shown = wrap.classList.toggle('show-subtext');
+        btn.classList.toggle('is-active', shown);
+        btn.textContent = shown ? '隱藏底蘊對照（回到表層科幻）' : '顯示底蘊對照（大阿爾克那）';
+      });
+    }
+  </script>
+</body>
+</html>

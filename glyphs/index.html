@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文明語言｜星軌文・戈茲島 Gazuland</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="glyphs" data-layer="L4">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <div id="broadcast-strip"></div>
+
+    <div class="route-bar">
+      <div class="route-path">NODE: <strong>GAZU://L4-SHELL/ORBITAL-GLYPHS</strong></div>
+      <div>分頁狀態：互動運作中（轉寫器＋36 字形已啟用）</div>
+    </div>
+
+    <div class="page-head">
+      <div class="page-kicker">ORBITAL GLYPHS &bull; 退化 CAM 控制符</div>
+      <h1>文明語言：星軌文與種族轉譯</h1>
+      <p>
+        星軌文不是魔法咒語全書，而是方舟退化後的 CAM 控制與空間參數刻痕。四大種族不改字形骨架，而是各自用生活材質把刻痕「活成日常」。
+      </p>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">星軌文即時轉寫器</h2>
+        <span class="section-note">支援 A–Z、0–9 與四族材質風格切換</span>
+      </div>
+
+      <div class="decoder-box">
+        <label class="field-label" for="glyph-input">輸入字元（拉丁字母 A–Z、數字 0–9）：</label>
+        <input type="text" id="glyph-input" class="text-input" value="GAZULAND 2026" placeholder="輸入文字進行即時轉寫...">
+
+        <div class="toolbar">
+          <span class="field-label" style="margin: 0;">種族材質套皮預覽：</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+            <button type="button" class="btn is-active" data-mat="mech">機械族・雷射全息</button>
+            <button type="button" class="btn" data-mat="plant">植物族・鈍點與藤</button>
+            <button type="button" class="btn" data-mat="animal">動物族・毛線粗環</button>
+            <button type="button" class="btn" data-mat="element">元素族・管內霧線</button>
+          </div>
+        </div>
+
+        <div id="glyph-output" class="glyph-stage gazuland-glyph" data-material="mech">GAZULAND 2026</div>
+        <p id="mat-note" class="section-note" style="margin-top: 0.7rem;">
+          機械族轉譯：冷靜幾何與雷射全息投影，保留參數與方向感。
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">36 字形骨架總覽（A–Z, 1–9, 0）</h2>
+        <span class="section-note">使用專案字體 Gazu-Symbol.woff2 渲染</span>
+      </div>
+      <div id="glyph-matrix" class="glyph-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">未來擴充大綱（待填項目）</h2>
+      </div>
+      <div class="grid-3">
+        <div class="slot-card">
+          <h3>主線殘符入鏡紀錄 <span class="badge badge-draft">預留</span></h3>
+          <ul class="slot-list">
+            <li>EP00 黃板緣刻痕、EP04 牆標缺口弧、EP13 漆盡灰底筆畫</li>
+            <li>標示「可見但不解完」的留白規則</li>
+          </ul>
+        </div>
+        <div class="slot-card">
+          <h3>SVG / PNG 單符檢視 <span class="badge badge-draft">預留</span></h3>
+          <ul class="slot-list">
+            <li>掛載 36 枚向量字形與 CAM 運動邏輯矩陣說明</li>
+          </ul>
+        </div>
+        <div class="slot-card">
+          <h3>四族工藝案例 <span class="badge badge-draft">預留</span></h3>
+          <ul class="slot-list">
+            <li>語意盆栽、雲霧封裝、軌道音樂盒、重力浮雕實例圖文</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="../assets/site.js"></script>
+  <script>
+    const input = document.getElementById('glyph-input');
+    const output = document.getElementById('glyph-output');
+    const matNote = document.getElementById('mat-note');
+    const matrix = document.getElementById('glyph-matrix');
+
+    const MAT_NOTES = {
+      mech: '機械族轉譯：冷靜幾何與雷射全息投影，保留參數與方向感。',
+      plant: '植物族轉譯：硬化草、鈍點與藤蔓生長，把符號活成繁衍引導。',
+      animal: '動物族轉譯：毛線粗環、岩石浮雕與手工編織，將刻度活成家的手感。',
+      element: '元素族轉譯：管內霧線、水氣與流動結晶，讓冷參數浸入感受。'
+    };
+
+    if (input && output) {
+      input.addEventListener('input', (e) => {
+        output.textContent = e.target.value || ' ';
+      });
+    }
+
+    document.querySelectorAll('[data-mat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mat = btn.dataset.mat;
+        output.dataset.material = mat;
+        matNote.textContent = MAT_NOTES[mat] || '';
+        document.querySelectorAll('[data-mat]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+      });
+    });
+
+    if (matrix) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890'.split('');
+      matrix.innerHTML = chars
+        .map(
+          (ch) => `
+          <div class="glyph-cell">
+            <div class="g-char">${ch}</div>
+            <div class="g-latin">${ch}</div>
+          </div>`
+        )
+        .join('');
+    }
+  </script>
+</body>
+</html>
