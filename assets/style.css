@@ -830,6 +830,20 @@ img {
   filter: drop-shadow(0 12px 28px rgba(28, 30, 27, 0.1));
 }
 
+.media-box.has-image:has(img[src*="gazuland-island"]) {
+  aspect-ratio: auto;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0.75rem 0;
+}
+
+.media-box.has-image img[src*="gazuland-island"] {
+  width: min(100%, 480px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 32px rgba(28, 30, 27, 0.1));
+}
+
 body.is-admin {
   padding-bottom: 5.5rem;
 }
