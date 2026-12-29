@@ -709,7 +709,7 @@
             return NodeFilter.FILTER_REJECT;
           }
           if (isLatin) {
-            return /[A-Za-z]{2,}/.test(val) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            return /[A-Za-z]{2,}|[^\w\s]/.test(val) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
           }
           if (!TERM_REGEX.test(val)) {
             TERM_REGEX.lastIndex = 0;
@@ -724,11 +724,11 @@
       let n;
       while ((n = walker.nextNode())) targets.push(n);
 
-      const enWordRegex = /\b([A-Za-z]{2,})\b/g;
+      const enTokenRegex = /([A-Za-z]{2,}|[^\w\s]+)/g;
 
       targets.forEach((textNode) => {
         const text = textNode.nodeValue;
-        const regex = isLatin ? enWordRegex : TERM_REGEX;
+        const regex = isLatin ? enTokenRegex : TERM_REGEX;
         regex.lastIndex = 0;
         const frag = document.createDocumentFragment();
         let lastIdx = 0;
@@ -738,13 +738,24 @@
             frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
           }
           const word = match[0];
-          const span = document.createElement('span');
           const inNav = !!container.closest('.site-nav');
-          span.className = (!isLatin && !inNav) ? 'gazu-term gazu-ruby' : 'gazu-term';
-          span.dataset.zh = word;
-          span.dataset.en = isLatin ? word.toUpperCase() : TERM_MAP[word];
-          span.textContent = word;
-          frag.appendChild(span);
+          if (isLatin && !/[A-Za-z]{2,}/.test(word)) {
+            if (inNav) {
+              frag.appendChild(document.createTextNode(word));
+            } else {
+              const pSpan = document.createElement('span');
+              pSpan.className = 'gazu-punct';
+              pSpan.textContent = word;
+              frag.appendChild(pSpan);
+            }
+          } else {
+            const span = document.createElement('span');
+            span.className = (!isLatin && !inNav) ? 'gazu-term gazu-ruby' : 'gazu-term';
+            span.dataset.zh = word;
+            span.dataset.en = isLatin ? word.toUpperCase() : TERM_MAP[word];
+            span.textContent = word;
+            frag.appendChild(span);
+          }
           lastIdx = match.index + word.length;
         }
         if (lastIdx < text.length) {
@@ -1018,11 +1029,13 @@
     const RADIUS = 68;
     const RELEASE_RADIUS = RADIUS + 18;
     const activeTerms = new Set();
+    const activePuncts = new Set();
     const touchTimers = new WeakMap();
     let pointerX = -9999;
     let pointerY = -9999;
     let rafPending = false;
     let cachedTerms = Array.from(document.querySelectorAll('.gazu-term'));
+    let cachedPuncts = Array.from(document.querySelectorAll('.gazu-punct'));
 
     function distToRect(px, py, rect) {
       const dx = Math.max(rect.left - px, 0, px - rect.right);
@@ -1069,6 +1082,28 @@
           deactivateTerm(el);
         }
       }
+      for (let i = 0; i < cachedPuncts.length; i++) {
+        const el = cachedPuncts[i];
+        if (!el.isConnected) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -RELEASE_RADIUS || rect.top > window.innerHeight + RELEASE_RADIUS) {
+          if (activePuncts.has(el)) {
+            activePuncts.delete(el);
+            el.classList.remove('is-punct-hidden');
+          }
+          continue;
+        }
+        const d = distToRect(pointerX, pointerY, rect);
+        if (d <= RADIUS) {
+          if (!activePuncts.has(el)) {
+            activePuncts.add(el);
+            el.classList.add('is-punct-hidden');
+          }
+        } else if (d > RELEASE_RADIUS && activePuncts.has(el)) {
+          activePuncts.delete(el);
+          el.classList.remove('is-punct-hidden');
+        }
+      }
     }
 
     document.addEventListener('pointermove', (e) => {
@@ -1102,6 +1137,22 @@
           touchTimers.set(el, newT);
         }
       }
+      for (let i = 0; i < cachedPuncts.length; i++) {
+        const el = cachedPuncts[i];
+        if (!el.isConnected) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -RADIUS || rect.top > window.innerHeight + RADIUS) continue;
+        if (distToRect(tx, ty, rect) <= RADIUS) {
+          el.classList.add('is-punct-hidden');
+          const oldT = touchTimers.get(el);
+          if (oldT) clearTimeout(oldT);
+          const newT = setTimeout(() => {
+            el.classList.remove('is-punct-hidden');
+            touchTimers.delete(el);
+          }, 1800);
+          touchTimers.set(el, newT);
+        }
+      }
     }, { passive: true });
 
     document.documentElement.addEventListener('pointerleave', () => {
@@ -1109,6 +1160,8 @@
       pointerY = -9999;
       activeTerms.forEach((el) => deactivateTerm(el));
       activeTerms.clear();
+      activePuncts.forEach((el) => el.classList.remove('is-punct-hidden'));
+      activePuncts.clear();
     });
   }
 

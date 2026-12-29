@@ -841,6 +841,15 @@ a .gazu-term {
   width: 0.36em;
 }
 
+/* 英文／馬來文：滑鼠圓球範圍內的標點符號柔和淡出隱藏（星軌字體無標點） */
+.gazu-punct {
+  transition: opacity 0.28s ease;
+}
+
+.gazu-punct.is-punct-hidden {
+  opacity: 0;
+}
+
 .lang-group {
   display: inline-flex;
   align-items: baseline;
