@@ -791,9 +791,11 @@ a .gazu-term {
 .gazu-term.is-locked {
   display: inline-block;
   white-space: nowrap;
-  vertical-align: baseline;
+  height: 1em;
+  line-height: 1;
+  vertical-align: -0.08em;
   text-align: center;
-  line-height: inherit;
+  overflow: visible;
   transform-origin: center center;
 }
 
@@ -832,9 +834,11 @@ a .gazu-term {
 .gazu-slot {
   display: inline-block;
   width: 0.68em;
+  height: 1em;
   text-align: center;
   line-height: 1;
-  vertical-align: baseline;
+  vertical-align: top;
+  overflow: visible;
 }
 
 .gazu-slot.is-space {
