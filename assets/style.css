@@ -237,6 +237,11 @@ img {
   gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
 }
 
+.home-hero-text {
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(5.5rem, 14vw, 9.5rem) 0 clamp(4rem, 10vw, 7rem);
+}
+
 .home-logo {
   width: clamp(190px, 24vw, 290px);
   height: auto;
