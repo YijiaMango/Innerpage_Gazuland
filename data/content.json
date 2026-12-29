@@ -96,7 +96,7 @@
     "lead": "在島上行走、工作、停留與相遇的四位主要人物與二十二位島民。",
     "coresHeading": "主要人物",
     "cores": [
-      { "name": "阿龍", "tribe": "植物族", "image": "assets/residents/ace01-along.png", "body": "帶著好奇跨過警戒線的少年，隨身收著種子。" },
+      { "name": "阿龍", "tribe": "植物族", "image": "assets/residents/ace01-along.png", "body": "島上的少年，因好奇跨過圍欄、掉入修護區，隨身收著種子。" },
       { "name": "拉拉中", "tribe": "動物族", "image": "assets/residents/ace02-lalazon.png", "body": "關心吃、睡與東西還在不在的同行者。" },
       { "name": "直升德", "tribe": "機械族", "image": "assets/residents/ace03-zhisender.png", "body": "三槳旋翼先鋒，讀風向與結構，提供路徑而不代作決定。" },
       { "name": "懷德", "tribe": "元素族・水", "image": "assets/residents/ace04-huaider.png", "body": "流體身形的靜默引路者，在邊界與水霧間留痕。" }
