@@ -797,34 +797,35 @@ a .gazu-term {
   transform-origin: center center;
 }
 
-/* 中文內文：注音／旁標模式（星軌文浮現於行間下方，零位移＋隨機跳動解碼） */
-.gazu-term.gazu-ruby {
+/* 中文版整句星軌文注記（滑鼠懸停／輕點段落於下方展開，不拆碎單詞） */
+.gazu-line-host {
   position: relative;
-  display: inline;
-  transition: color 0.32s ease;
+  cursor: default;
 }
 
-.gazu-ruby-sub {
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  margin-top: 0.14em;
-  transform: translateX(-50%) translateY(-3px);
+.gazu-line-sub {
+  display: block;
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.62em;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  line-height: 1.55;
   color: var(--accent);
+  text-align: left;
+  max-height: 0;
   opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
   pointer-events: none;
-  transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    margin-top 0.32s ease;
 }
 
-.gazu-term.gazu-ruby.is-ruby-on .gazu-ruby-sub {
-  opacity: 0.92;
-  transform: translateX(-50%) translateY(0);
+.gazu-line-host.is-line-on > .gazu-line-sub {
+  max-height: 14rem;
+  opacity: 0.88;
+  margin-top: 0.35rem;
 }
 
 /* 等寬置中字槽：消除 GazuSymbol 不同字母寬度造成的跳動抖動 */

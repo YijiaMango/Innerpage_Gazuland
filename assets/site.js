@@ -869,77 +869,247 @@
     termRestoreTimers.set(el, t);
   }
 
+  function initChineseSentenceOrbital() {
+    const headerEl = document.getElementById('site-header');
+    if (headerEl) wrapTermsInContainer(headerEl.querySelector('.site-nav'));
+
+    const mainEl = document.querySelector('.page-main');
+    if (!mainEl) return;
+
+    let enData = null;
+    let activeHost = null;
+    let touchTimer = null;
+
+    function bindBlocks() {
+      if (!enData || body.classList.contains('is-admin')) return;
+      const pageBlocks = enData[current];
+      if (!pageBlocks) return;
+
+      const groups = [
+        ['h1', mainEl.querySelectorAll('h1')],
+        ['lead', mainEl.querySelectorAll('.home-lead, .masthead-lead')],
+        ['h2', mainEl.querySelectorAll('h2')],
+        ['blockquote', mainEl.querySelectorAll('blockquote')],
+        ['p', mainEl.querySelectorAll('p')]
+      ];
+
+      groups.forEach(([key, nodes]) => {
+        const lines = pageBlocks[key] || [];
+        nodes.forEach((el, idx) => {
+          if (el.dataset.gazuBound === '1') return;
+          const line = lines[idx];
+          if (!line) return;
+          el.dataset.gazuBound = '1';
+          el.dataset.enLine = line;
+          el.classList.add('gazu-line-host');
+        });
+      });
+    }
+
+    function openLine(host) {
+      if (!host || host === activeHost || body.classList.contains('is-admin')) return;
+      if (activeHost) closeLine(activeHost);
+      activeHost = host;
+      let sub = host.querySelector(':scope > .gazu-line-sub');
+      if (!sub) {
+        sub = document.createElement('span');
+        sub.className = 'gazu-line-sub';
+        sub.setAttribute('aria-hidden', 'true');
+        host.appendChild(sub);
+      }
+      host.classList.add('is-line-on');
+      // 限制單次解碼字數上限保持流暢（整句仍完整顯示）
+      const target = host.dataset.enLine || '';
+      if (target.length <= 60) {
+        scrambleGlyph(sub, target, 24, false);
+      } else {
+        sub.textContent = target;
+      }
+    }
+
+    function closeLine(host) {
+      if (!host) return;
+      host.classList.remove('is-line-on');
+      const sub = host.querySelector(':scope > .gazu-line-sub');
+      if (sub) {
+        const t = activeTimers.get(sub);
+        if (t) {
+          clearInterval(t);
+          activeTimers.delete(sub);
+        }
+      }
+      if (activeHost === host) activeHost = null;
+    }
+
+    fetch(`${root}data/en-blocks.json?v=1`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!json) return;
+        enData = json;
+        bindBlocks();
+        if (typeof MutationObserver !== 'undefined') {
+          const obs = new MutationObserver(() => {
+            if (!body.classList.contains('is-admin') && !isTransitioning) bindBlocks();
+          });
+          obs.observe(mainEl, { childList: true, subtree: true });
+        }
+      })
+      .catch(() => {});
+
+    /* 導覽列單一連結直接觸發星軌文 */
+    let activeNavTerm = null;
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
+      const navLink = e.target.closest('.site-nav a');
+      if (navLink) {
+        const t = navLink.querySelector('.gazu-term');
+        if (t && t !== activeNavTerm) {
+          if (activeNavTerm) deactivateTerm(activeNavTerm);
+          activeNavTerm = t;
+          activateTerm(t);
+        }
+        return;
+      }
+      const host = e.target.closest('.gazu-line-host');
+      if (host) openLine(host);
+    });
+
+    document.addEventListener('pointerout', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const rel = e.relatedTarget;
+      if (activeNavTerm) {
+        const navLink = activeNavTerm.closest('a');
+        if (!rel || !navLink || !navLink.contains(rel)) {
+          deactivateTerm(activeNavTerm);
+          activeNavTerm = null;
+        }
+      }
+      if (activeHost && (!rel || !activeHost.contains(rel))) {
+        closeLine(activeHost);
+      }
+    });
+
+    /* 手機版：輕點句子下方展開整句英文星軌文，約 3.2 秒後自動收合 */
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
+      if (e.target.closest('a, button, [contenteditable="true"], .site-nav')) return;
+      const host = e.target.closest('.gazu-line-host');
+      if (!host) return;
+      if (touchTimer) clearTimeout(touchTimer);
+      openLine(host);
+      touchTimer = setTimeout(() => {
+        closeLine(host);
+        touchTimer = null;
+      }, 3200);
+    }, { passive: true });
+  }
+
   function initHoverOrbitalTerms() {
+    if (!isLatin) {
+      initChineseSentenceOrbital();
+      return;
+    }
+
     const headerEl = document.getElementById('site-header');
     const mainEl = document.querySelector('.page-main');
     if (headerEl) wrapTermsInContainer(headerEl.querySelector('.site-nav'));
     if (mainEl) wrapTermsInContainer(mainEl);
 
-    const UNIT_SELECTOR = '.site-nav a, p, h1, h2, h3, li, blockquote, .home-lead, .masthead-lead, .resident-note, .media-caption, .pager-link';
-    let activeUnit = null;
-    let touchUnitTimer = null;
+    const RADIUS = 68;
+    const RELEASE_RADIUS = RADIUS + 18;
+    const activeTerms = new Set();
+    const touchTimers = new WeakMap();
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let rafPending = false;
+    let cachedTerms = Array.from(document.querySelectorAll('.gazu-term'));
 
-    function getUnitTerms(unit) {
-      return unit ? unit.querySelectorAll('.gazu-term') : [];
+    function distToRect(px, py, rect) {
+      const dx = Math.max(rect.left - px, 0, px - rect.right);
+      const dy = Math.max(rect.top - py, 0, py - rect.bottom);
+      return Math.hypot(dx, dy);
     }
 
-    function activateUnit(unit) {
-      if (!unit || unit === activeUnit) return;
-      if (activeUnit) deactivateUnit(activeUnit);
-      activeUnit = unit;
-      getUnitTerms(unit).forEach((el) => activateTerm(el));
-    }
-
-    function deactivateUnit(unit) {
-      if (!unit) return;
-      getUnitTerms(unit).forEach((el) => deactivateTerm(el));
-      if (activeUnit === unit) activeUnit = null;
-    }
-
-    /* 桌面版：以單一句子／區塊或單一導覽項目為單位統一柔和切換 */
-    document.addEventListener('pointerover', (e) => {
-      if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
-      const unit = e.target.closest(UNIT_SELECTOR);
-      if (unit && getUnitTerms(unit).length > 0) {
-        activateUnit(unit);
+    function checkProximity() {
+      rafPending = false;
+      if (body.classList.contains('is-admin') || isTransitioning) return;
+      for (let i = 0; i < cachedTerms.length; i++) {
+        const el = cachedTerms[i];
+        if (!el.isConnected) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -RELEASE_RADIUS || rect.top > window.innerHeight + RELEASE_RADIUS) {
+          if (activeTerms.has(el)) {
+            activeTerms.delete(el);
+            deactivateTerm(el);
+          }
+          continue;
+        }
+        const d = distToRect(pointerX, pointerY, rect);
+        if (el.closest('.site-nav')) {
+          const navLink = el.closest('a');
+          const hit = navLink ? distToRect(pointerX, pointerY, navLink.getBoundingClientRect()) === 0 : d === 0;
+          if (hit) {
+            if (!activeTerms.has(el)) {
+              activeTerms.add(el);
+              activateTerm(el);
+            }
+          } else if (activeTerms.has(el)) {
+            activeTerms.delete(el);
+            deactivateTerm(el);
+          }
+          continue;
+        }
+        if (d <= RADIUS) {
+          if (!activeTerms.has(el)) {
+            activeTerms.add(el);
+            activateTerm(el);
+          }
+        } else if (d > RELEASE_RADIUS && activeTerms.has(el)) {
+          activeTerms.delete(el);
+          deactivateTerm(el);
+        }
       }
-    });
+    }
 
-    document.addEventListener('pointerout', (e) => {
-      if (e.pointerType !== 'mouse' || !activeUnit) return;
-      const rel = e.relatedTarget;
-      if (rel && activeUnit.contains(rel)) return;
-      deactivateUnit(activeUnit);
-    });
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(checkProximity);
+      }
+    }, { passive: true });
 
-    /* 手機版：輕點該段落／句子，整段統一柔和轉換後自動還原 */
     document.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
       if (e.target.closest('a, button, [contenteditable="true"], .site-nav')) return;
-      const unit = e.target.closest(UNIT_SELECTOR);
-      if (!unit || getUnitTerms(unit).length === 0) return;
-      if (touchUnitTimer) {
-        clearTimeout(touchUnitTimer);
-        touchUnitTimer = null;
+      const tx = e.clientX;
+      const ty = e.clientY;
+      for (let i = 0; i < cachedTerms.length; i++) {
+        const el = cachedTerms[i];
+        if (!el.isConnected || el.closest('.site-nav')) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -RADIUS || rect.top > window.innerHeight + RADIUS) continue;
+        if (distToRect(tx, ty, rect) <= RADIUS) {
+          activateTerm(el);
+          const oldT = touchTimers.get(el);
+          if (oldT) clearTimeout(oldT);
+          const newT = setTimeout(() => {
+            deactivateTerm(el);
+            touchTimers.delete(el);
+          }, 1800);
+          touchTimers.set(el, newT);
+        }
       }
-      activateUnit(unit);
-      touchUnitTimer = setTimeout(() => {
-        deactivateUnit(unit);
-        touchUnitTimer = null;
-      }, 2200);
     }, { passive: true });
 
     document.documentElement.addEventListener('pointerleave', () => {
-      if (activeUnit) deactivateUnit(activeUnit);
+      pointerX = -9999;
+      pointerY = -9999;
+      activeTerms.forEach((el) => deactivateTerm(el));
+      activeTerms.clear();
     });
-
-    if (mainEl && typeof MutationObserver !== 'undefined') {
-      termObserver = new MutationObserver(() => {
-        if (body.classList.contains('is-admin') || isTransitioning) return;
-        wrapTermsInContainer(mainEl);
-      });
-      termObserver.observe(mainEl, { childList: true, subtree: true });
-    }
   }
 
   applyEnterDirection();
