@@ -91,103 +91,201 @@
     `;
   }
 
-  /* ---------- 頁面切換：文字飄散轉場 ---------- */
-  const splitOriginals = [];
+  /* ---------- 頁面切換：全頁文字依左右方向飄散轉場 ---------- */
+  const NAV_DIR_KEY = 'gazu_nav_dir_v1';
+  const splitTextNodes = [];
   let isTransitioning = false;
 
-  function splitElementToDriftChars(el, baseDelay) {
-    if (!el || el.dataset.driftSplit === '1') return false;
-    if (el.isContentEditable || el.querySelector('textarea, input, [contenteditable="true"]')) return false;
-    const text = el.textContent;
-    if (!text || !text.trim()) return false;
+  function applyEnterDirection() {
+    let dir = 0;
+    try {
+      const saved = sessionStorage.getItem(NAV_DIR_KEY);
+      if (saved) {
+        dir = Number(saved) || 0;
+        sessionStorage.removeItem(NAV_DIR_KEY);
+      }
+    } catch (_) {}
 
-    splitOriginals.push({ el, html: el.innerHTML });
-    el.dataset.driftSplit = '1';
+    if (dir > 0) {
+      /* 往右邊分頁切換：新頁從右側凝聚進入 */
+      document.documentElement.style.setProperty('--enter-x', '34px');
+      document.documentElement.style.setProperty('--enter-y', '0px');
+    } else if (dir < 0) {
+      /* 往左邊分頁切換：新頁從左側凝聚進入 */
+      document.documentElement.style.setProperty('--enter-x', '-34px');
+      document.documentElement.style.setProperty('--enter-y', '0px');
+    } else {
+      document.documentElement.style.setProperty('--enter-x', '0px');
+      document.documentElement.style.setProperty('--enter-y', '12px');
+    }
+  }
 
-    const frag = document.createDocumentFragment();
+  function getPageIndexFromPath(pathname) {
+    const clean = pathname.replace(/\/index\.html$/i, '/');
+    for (let i = 1; i < PAGES.length; i++) {
+      if (clean.endsWith('/' + PAGES[i].href) || clean.endsWith('/' + PAGES[i].key)) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  function getDirectionTo(targetUrl) {
+    const fromIdx = PAGES.findIndex((p) => p.key === current);
+    const toIdx = getPageIndexFromPath(targetUrl.pathname);
+    if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return 1;
+    return toIdx > fromIdx ? 1 : -1;
+  }
+
+  function collectVisibleTextNodes(rootEl) {
+    const nodes = [];
+    if (!rootEl) return nodes;
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (parent.closest('script, style, textarea, input, button, [contenteditable="true"], #cms-admin-bar, #cms-modal')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let currentNode;
+    while ((currentNode = walker.nextNode())) {
+      nodes.push(currentNode);
+    }
+    return nodes;
+  }
+
+  function splitTextNodeHorizontally(textNode, dir, charBudget) {
+    const parent = textNode.parentNode;
+    if (!parent) return 0;
+
+    const text = textNode.nodeValue;
     const chars = Array.from(text);
-    const step = Math.min(22, 130 / Math.max(chars.length, 1));
+    const frag = document.createDocumentFragment();
+    const wrapper = document.createElement('span');
+    wrapper.dataset.driftWrapper = '1';
+
+    /* 往右頁切換(dir=+1)時，舊頁文字向左飛(-1)；往左頁切換(dir=-1)時，舊頁文字向右飛(+1) */
+    const flySign = dir >= 0 ? -1 : 1;
+    const total = Math.max(chars.length - 1, 1);
 
     chars.forEach((ch, idx) => {
-      if (ch === ' ') {
-        frag.appendChild(document.createTextNode(' '));
+      if (/\s/.test(ch)) {
+        wrapper.appendChild(document.createTextNode(ch));
         return;
       }
+
       const span = document.createElement('span');
       span.className = 'drift-char';
       span.textContent = ch;
 
-      /* 輕微向右上方隨風飄散的有機偏移 */
-      const seed = (idx * 37 + ch.charCodeAt(0) * 13) % 100;
-      const dx = 8 + (seed % 24);
-      const dy = -(12 + ((seed * 7) % 26));
-      const rot = -5 + (seed % 12);
-      const delay = Math.round(baseDelay + idx * step);
+      /* 依飛散方向決定波浪起點：向左飛時最左字先飛，向右飛時最右字先飛 */
+      const waveRatio = flySign < 0 ? idx / total : (total - idx) / total;
+      const seed = (idx * 41 + ch.charCodeAt(0) * 17) % 100;
+      const dx = flySign * (34 + (seed % 54));
+      const dy = -14 + (seed % 29);
+      const rot = flySign * (2 + (seed % 7)) * (seed % 2 === 0 ? 1 : -1);
+      const delay = Math.round(waveRatio * 140 + (seed % 45));
 
       span.style.setProperty('--dx', `${dx}px`);
       span.style.setProperty('--dy', `${dy}px`);
       span.style.setProperty('--rot', `${rot}deg`);
       span.style.setProperty('--delay', `${delay}ms`);
-      frag.appendChild(span);
+      wrapper.appendChild(span);
     });
 
-    el.innerHTML = '';
-    el.appendChild(frag);
-    return true;
+    frag.appendChild(wrapper);
+    splitTextNodes.push({ parent, wrapper, textNode });
+    parent.replaceChild(frag, textNode);
+    return Math.min(chars.length, charBudget);
   }
 
   function restoreAfterTransition() {
     isTransitioning = false;
     body.classList.remove('is-leaving');
-    while (splitOriginals.length > 0) {
-      const item = splitOriginals.pop();
-      item.el.innerHTML = item.html;
-      delete item.el.dataset.driftSplit;
+    while (splitTextNodes.length > 0) {
+      const item = splitTextNodes.pop();
+      if (item.wrapper.parentNode === item.parent) {
+        item.parent.replaceChild(item.textNode, item.wrapper);
+      }
     }
     document.querySelectorAll('.drift-block').forEach((el) => {
       el.classList.remove('drift-block');
       el.style.removeProperty('--delay');
+      el.style.removeProperty('--block-dx');
+      el.style.removeProperty('--block-dy');
     });
   }
 
-  function runDriftTransition(targetHref) {
+  function runDriftTransition(targetUrl, clickedLink) {
     if (isTransitioning) return;
+    const dir = getDirectionTo(targetUrl);
+    try {
+      sessionStorage.setItem(NAV_DIR_KEY, String(dir));
+    } catch (_) {}
+
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
-      window.location.href = targetHref;
+      window.location.href = targetUrl.href;
       return;
     }
 
     isTransitioning = true;
 
-    /* 1. 左上角字體標題與主標題：逐字飄散 */
-    const glyphTargets = document.querySelectorAll(
-      '.brand-glyph, .home-title, .masthead-title, .chapter-heading, .index-name'
-    );
-    glyphTargets.forEach((el, idx) => {
-      const delay = Math.min(idx * 24, 90);
-      if (!splitElementToDriftChars(el, delay)) {
-        el.classList.add('drift-block');
-        el.style.setProperty('--delay', `${delay}ms`);
+    /* 即時切換導覽列底線到即將前往的分頁 */
+    if (clickedLink && clickedLink.closest('.site-nav')) {
+      document.querySelectorAll('.site-nav a.is-active').forEach((a) => a.classList.remove('is-active'));
+      clickedLink.classList.add('is-active');
+    }
+
+    const flySign = dir >= 0 ? -1 : 1;
+    const viewHeight = window.innerHeight || 900;
+
+    /* 1. 收集左上角標題與主內容區全部可見文字，全部逐字左右飄散 */
+    const mainEl = document.querySelector('.page-main');
+    const brandEl = document.querySelector('.brand-glyph');
+    const allNodes = [
+      ...collectVisibleTextNodes(brandEl),
+      ...collectVisibleTextNodes(mainEl)
+    ];
+
+    let charBudget = 700;
+    allNodes.forEach((node) => {
+      const parentEl = node.parentElement;
+      if (!parentEl) return;
+      const rect = parentEl.getBoundingClientRect();
+      const nearViewport = rect.bottom >= -120 && rect.top <= viewHeight + 160;
+      if (nearViewport && charBudget > 0) {
+        charBudget -= splitTextNodeHorizontally(node, dir, charBudget);
+      } else {
+        parentEl.classList.add('drift-block');
+        parentEl.style.setProperty('--block-dx', `${flySign * 52}px`);
+        parentEl.style.setProperty('--block-dy', '0px');
+        parentEl.style.setProperty('--delay', '40ms');
       }
     });
 
-    /* 2. 段落、畫幅與目錄說明：輕霧上浮淡出 */
-    const blockTargets = document.querySelectorAll(
-      '.home-eyebrow, .home-lead, .hero-canvas, .index-header, .index-summary, .index-en, .index-arrow, .masthead-meta, .masthead-lead, .chapter-body, .chapter-side .num, .chapter-pager'
+    /* 2. 圖片框、表單與邊框區域同步依左右方向輕霧消散 */
+    const visualBlocks = document.querySelectorAll(
+      '.hero-canvas, .media-box, .page-main [contenteditable="true"], .page-main textarea, .index-header, .chapter-band'
     );
-    blockTargets.forEach((el, idx) => {
+    visualBlocks.forEach((el, idx) => {
+      if (el.classList.contains('chapter-band')) return;
       el.classList.add('drift-block');
-      el.style.setProperty('--delay', `${Math.min(idx * 18, 120)}ms`);
+      el.style.setProperty('--block-dx', `${flySign * (44 + (idx % 3) * 10)}px`);
+      el.style.setProperty('--block-dy', `${(idx % 2 === 0 ? -4 : 4)}px`);
+      el.style.setProperty('--delay', `${Math.min(idx * 25, 110)}ms`);
     });
 
-    /* 強制重排後啟動動畫 */
     void body.offsetWidth;
     body.classList.add('is-leaving');
 
     window.setTimeout(() => {
-      window.location.href = targetHref;
-    }, 430);
+      window.location.href = targetUrl.href;
+    }, 460);
   }
 
   function setupPageTransitions() {
@@ -215,7 +313,7 @@
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
       e.preventDefault();
-      runDriftTransition(url.href);
+      runDriftTransition(url, link);
     });
 
     window.addEventListener('pageshow', (e) => {
@@ -225,8 +323,10 @@
     });
   }
 
+  applyEnterDirection();
   renderHeader();
   renderPager();
   renderFooter();
+  body.classList.add('is-entering');
   setupPageTransitions();
 })();
