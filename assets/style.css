@@ -44,7 +44,7 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.28s;
+  animation-duration: 0.62s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -852,7 +852,7 @@ a .gazu-term {
   margin: 0.18rem 0 0.42rem;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.36s ease;
 }
 
 .gazu-line-sub.is-open {
@@ -881,7 +881,7 @@ a .gazu-term {
 
 /* 英文／馬來文：滑鼠圓球範圍內的標點符號柔和淡出隱藏（星軌字體無標點） */
 .gazu-punct {
-  transition: opacity 0.28s ease;
+  transition: opacity 0.42s ease;
 }
 
 .gazu-punct.is-punct-hidden {
@@ -1366,7 +1366,7 @@ body.is-admin {
 }
 
 body.is-entering .page-main > * {
-  animation: gazu-settle-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gazu-settle-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.is-entering .page-main > *:nth-child(2) {
