@@ -50,6 +50,26 @@
   const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const activeTimers = new WeakMap();
 
+  function ensureGlyphSlots(targetEl, targetText) {
+    const existing = targetEl.querySelectorAll(':scope > .gazu-slot');
+    if (existing.length === targetText.length) return existing;
+    targetEl.textContent = '';
+    const slots = [];
+    for (let i = 0; i < targetText.length; i++) {
+      const sp = document.createElement('span');
+      if (targetText[i] === ' ') {
+        sp.className = 'gazu-slot is-space';
+        sp.textContent = '\u00A0';
+      } else {
+        sp.className = 'gazu-slot';
+        sp.textContent = targetText[i];
+      }
+      targetEl.appendChild(sp);
+      slots.push(sp);
+    }
+    return slots;
+  }
+
   function scrambleGlyph(targetEl, targetText, tickMs, keepScrambling) {
     if (!targetEl) return;
     const prevTimer = activeTimers.get(targetEl);
@@ -57,22 +77,20 @@
       clearInterval(prevTimer);
       activeTimers.delete(targetEl);
     }
+    const slots = ensureGlyphSlots(targetEl, targetText);
     let step = 0;
     const leadSteps = 6;
     const totalSteps = targetText.length + leadSteps;
     const renderFrame = (s) => {
-      let out = '';
       for (let i = 0; i < targetText.length; i++) {
         const ch = targetText[i];
-        if (ch === ' ') {
-          out += ch;
-        } else if (!keepScrambling && s > i + leadSteps) {
-          out += ch;
+        if (ch === ' ') continue;
+        if (!keepScrambling && s > i + leadSteps) {
+          slots[i].textContent = ch;
         } else {
-          out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          slots[i].textContent = SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
         }
       }
-      targetEl.textContent = out;
     };
     renderFrame(0);
     const timer = setInterval(() => {
@@ -81,7 +99,9 @@
       if (!keepScrambling && step >= totalSteps) {
         clearInterval(timer);
         activeTimers.delete(targetEl);
-        targetEl.textContent = targetText;
+        for (let i = 0; i < targetText.length; i++) {
+          if (targetText[i] !== ' ') slots[i].textContent = targetText[i];
+        }
       }
     }, tickMs || 45);
     activeTimers.set(targetEl, timer);
@@ -756,8 +776,12 @@
     el.classList.add('is-locked');
     el.style.width = `${origW}px`;
     const cs = window.getComputedStyle(el);
-    const glyphFont = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const rawGlyphW = measureTextWidth(glyphText, glyphFont) + Math.max(0, glyphText.length - 1) * (parseFloat(cs.letterSpacing) || 0);
+    const fontPx = parseFloat(cs.fontSize) || 16;
+    let units = 0;
+    for (let i = 0; i < glyphText.length; i++) {
+      units += glyphText[i] === ' ' ? 0.42 : 0.85;
+    }
+    const rawGlyphW = units * fontPx;
     if (rawGlyphW > 0 && origW > 0) {
       const ratio = Math.min(1.18, Math.max(0.45, origW / rawGlyphW));
       el.style.transform = `scaleX(${ratio.toFixed(3)})`;

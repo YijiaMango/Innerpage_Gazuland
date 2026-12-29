@@ -832,6 +832,18 @@ a .gazu-term {
   transform: translateX(-50%) translateY(0);
 }
 
+/* 等寬置中字槽：消除 GazuSymbol 不同字母寬度造成的跳動抖動 */
+.gazu-slot {
+  display: inline-block;
+  width: 0.85em;
+  text-align: center;
+  line-height: 1;
+}
+
+.gazu-slot.is-space {
+  width: 0.42em;
+}
+
 .lang-group {
   display: inline-flex;
   align-items: baseline;
