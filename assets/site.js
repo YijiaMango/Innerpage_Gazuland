@@ -378,11 +378,28 @@
       scrambleGlyph(brandEl, brandEl.textContent || 'GAZULAND', 28, true);
     }
 
-    /* 2. 收集主內容區全部文字，統一依單一水平方向逐字消散 */
+    /* 若支援原生跨頁 View Transition 或窄螢幕／手機：直接交給 GPU 交疊轉場，零卡頓、零全白 */
+    const supportsViewTransition = typeof document !== 'undefined' && 'startViewTransition' in document;
+    const isNarrow = viewWidth <= 1024;
+    if (supportsViewTransition && isNarrow) {
+      window.location.href = targetUrl.href;
+      return;
+    }
+
+    /* 2. 收集主內容區文字，統一依單一水平方向輕量滑出（無 blur、大幅降低字元節點預算） */
     const mainEl = document.querySelector('.page-main');
+    if (isNarrow && mainEl) {
+      mainEl.classList.add('drift-block');
+      mainEl.style.setProperty('--block-dx', `${flySign * 28}px`);
+      mainEl.style.setProperty('--delay', '0ms');
+      body.classList.add('is-leaving');
+      setTimeout(() => { window.location.href = targetUrl.href; }, 220);
+      return;
+    }
+
     const allNodes = collectVisibleTextNodes(mainEl);
 
-    let charBudget = 750;
+    let charBudget = 220;
     allNodes.forEach((node) => {
       const parentEl = node.parentElement;
       if (!parentEl) return;

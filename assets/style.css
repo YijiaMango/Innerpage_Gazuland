@@ -37,8 +37,20 @@
   padding: 0;
 }
 
+/* 原生跨頁無縫轉場：舊頁與新頁直接交疊穿插，無全白閃爍 */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 html {
   font-size: 17.5px;
+  background-color: var(--paper);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -1325,12 +1337,10 @@ body.is-admin {
   0% {
     opacity: 0;
     transform: translate3d(var(--enter-x, 0px), 0, 0);
-    filter: blur(4px);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0);
   }
 }
 
@@ -1338,12 +1348,10 @@ body.is-admin {
   0% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--dx, -48px), var(--dy, -4px), 0);
-    filter: blur(5px);
+    transform: translate3d(var(--dx, -36px), var(--dy, -3px), 0);
   }
 }
 
@@ -1351,17 +1359,15 @@ body.is-admin {
   0% {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    filter: blur(0);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--block-dx, -42px), 0, 0);
-    filter: blur(6px);
+    transform: translate3d(var(--block-dx, -32px), 0, 0);
   }
 }
 
 body.is-entering .page-main > * {
-  animation: gazu-settle-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gazu-settle-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.is-entering .page-main > *:nth-child(2) {
