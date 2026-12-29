@@ -5,7 +5,8 @@
 
 @font-face {
   font-family: 'GazuSymbol';
-  src: url('../Gazu-Symbol.woff2') format('woff2');
+  src: url('../Gazu-Symbol.woff2?v=2') format('woff2'),
+       url('../Gazu-Symbol-%20Regular.ttf?v=2') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
