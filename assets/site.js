@@ -89,6 +89,7 @@
     el.innerHTML = `
       <div class="footer-inner">
         <span class="footer-mark" data-admin-trigger style="cursor: default; user-select: none;">GAZULAND</span>
+        <span class="footer-copy">© 2027 YijiaMango, QinHuang</span>
       </div>
     `;
   }
