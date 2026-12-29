@@ -887,216 +887,6 @@
     const mainEl = document.querySelector('.page-main');
     if (!mainEl) return;
 
-    let enData = null;
-    let activeSent = null;
-    let activeHost = null;
-    let touchTimer = null;
-
-    function scrambleSentence(targetEl, targetText) {
-      if (!targetEl) return;
-      const prevTimer = activeTimers.get(targetEl);
-      if (prevTimer) {
-        clearInterval(prevTimer);
-        activeTimers.delete(targetEl);
-      }
-      const len = targetText.length;
-      if (len === 0) {
-        targetEl.textContent = '';
-        return;
-      }
-      let frame = 0;
-      const totalFrames = 8;
-      const timer = setInterval(() => {
-        frame += 1;
-        const settledRatio = frame / totalFrames;
-        let out = '';
-        for (let i = 0; i < len; i++) {
-          const ch = targetText[i];
-          if (ch === ' ') {
-            out += ' ';
-          } else if (i / len < settledRatio - 0.18 || frame >= totalFrames) {
-            out += ch;
-          } else {
-            out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-          }
-        }
-        targetEl.textContent = out;
-        if (frame >= totalFrames) {
-          clearInterval(timer);
-          activeTimers.delete(targetEl);
-          targetEl.textContent = targetText;
-        }
-      }, 32);
-      activeTimers.set(targetEl, timer);
-    }
-
-    function splitParagraphToSentences(el, enSents) {
-      if (!enSents || enSents.length === 0) return;
-      if (el.dataset.gazuBound === '1') return;
-      el.dataset.gazuBound = '1';
-      el.classList.add('gazu-line-host');
-
-      // 單句區塊或標題直接綁定
-      if (enSents.length === 1 || el.tagName === 'H1' || el.tagName === 'H2' || el.classList.contains('masthead-lead') || el.classList.contains('home-lead')) {
-        const line = enSents.join(' ');
-        el.dataset.enLine = line;
-        el.classList.add('gazu-sent');
-        return;
-      }
-
-      // 依中文句末標點「。！？（含後引號）」精準切分成單句 span（對齊英文句號，絕不錯位）
-      const sentRegex = /([^。！？]+[。！？][」』”’]?)/g;
-      const text = el.textContent;
-      const rawMatches = text.match(sentRegex);
-      if (!rawMatches || rawMatches.length <= 1 || el.querySelector('strong, a, em')) {
-        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
-        const textNodes = [];
-        let n;
-        while ((n = walker.nextNode())) {
-          if (n.nodeValue && n.nodeValue.trim()) textNodes.push(n);
-        }
-        let sentIdx = 0;
-        textNodes.forEach((tn) => {
-          const val = tn.nodeValue;
-          const parts = val.split(/([。！？][」』”’]?)/);
-          if (parts.length <= 1) return;
-          const frag = document.createDocumentFragment();
-          let buf = '';
-          for (let i = 0; i < parts.length; i++) {
-            buf += parts[i];
-            if (/[。！？][」』”’]?$/.test(parts[i])) {
-              const s = document.createElement('span');
-              s.className = 'gazu-sent';
-              s.dataset.enLine = enSents[Math.min(sentIdx, enSents.length - 1)] || '';
-              s.textContent = buf;
-              frag.appendChild(s);
-              buf = '';
-              sentIdx += 1;
-            }
-          }
-          if (buf.trim()) {
-            const s = document.createElement('span');
-            s.className = 'gazu-sent';
-            s.dataset.enLine = enSents[Math.min(sentIdx, enSents.length - 1)] || '';
-            s.textContent = buf;
-            frag.appendChild(s);
-          } else if (buf) {
-            frag.appendChild(document.createTextNode(buf));
-          }
-          if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
-        });
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      let pos = 0;
-      rawMatches.forEach((seg, idx) => {
-        const start = text.indexOf(seg, pos);
-        if (start > pos) {
-          frag.appendChild(document.createTextNode(text.slice(pos, start)));
-        }
-        const sp = document.createElement('span');
-        sp.className = 'gazu-sent';
-        const mappedIdx = Math.min(enSents.length - 1, Math.round((idx / Math.max(1, rawMatches.length - 1)) * (enSents.length - 1)));
-        sp.dataset.enLine = enSents[mappedIdx];
-        sp.textContent = seg;
-        frag.appendChild(sp);
-        pos = start + seg.length;
-      });
-      if (pos < text.length) {
-        frag.appendChild(document.createTextNode(text.slice(pos)));
-      }
-      el.textContent = '';
-      el.appendChild(frag);
-    }
-
-    function bindBlocks() {
-      if (!enData || body.classList.contains('is-admin')) return;
-      const pageBlocks = enData[current];
-      if (!pageBlocks) return;
-
-      const groups = [
-        ['h1', mainEl.querySelectorAll('h1')],
-        ['lead', mainEl.querySelectorAll('.home-lead, .masthead-lead')],
-        ['h2', mainEl.querySelectorAll('h2')],
-        ['blockquote', mainEl.querySelectorAll('blockquote')],
-        ['p', mainEl.querySelectorAll('p')]
-      ];
-
-      groups.forEach(([key, nodes]) => {
-        const blockList = pageBlocks[key] || [];
-        nodes.forEach((el, idx) => {
-          const sents = blockList[idx];
-          if (Array.isArray(sents) && sents.length > 0) {
-            splitParagraphToSentences(el, sents);
-          }
-        });
-      });
-    }
-
-    function openSentence(sentEl) {
-      if (!sentEl || sentEl === activeSent || body.classList.contains('is-admin')) return;
-      document.querySelectorAll('.gazu-line-sub.is-open').forEach((n) => n.classList.remove('is-open'));
-      if (activeHost) closeHost(activeHost);
-      if (activeSent) activeSent.classList.remove('is-sent-active');
-
-      const host = sentEl.closest('.gazu-line-host');
-      if (!host) return;
-      activeSent = sentEl;
-      activeHost = host;
-      sentEl.classList.add('is-sent-active');
-
-      // 直接將星軌文插在該短句後方獨立成行，順勢將下一句推至下一行（零重疊、零省略）
-      let sub = host.querySelector(':scope > .gazu-line-sub');
-      if (!sub) {
-        sub = document.createElement('span');
-        sub.className = 'gazu-line-sub';
-        sub.setAttribute('aria-hidden', 'true');
-      }
-      if (host.tagName === 'H1' || host.tagName === 'H2') {
-        sub.classList.add('is-centered');
-        host.appendChild(sub);
-      } else {
-        sub.classList.remove('is-centered');
-        sentEl.after(sub);
-      }
-      sub.classList.add('is-open');
-      scrambleSentence(sub, sentEl.dataset.enLine || '');
-    }
-
-    function closeHost(host) {
-      if (!host) return;
-      host.querySelectorAll('.is-sent-active').forEach((s) => s.classList.remove('is-sent-active'));
-      const sub = host.querySelector(':scope > .gazu-line-sub');
-      if (sub) {
-        const t = activeTimers.get(sub);
-        if (t) {
-          clearInterval(t);
-          activeTimers.delete(sub);
-        }
-        sub.classList.remove('is-open');
-      }
-      if (activeHost === host) {
-        activeHost = null;
-        activeSent = null;
-      }
-    }
-
-    fetch(`${root}data/en-blocks.json?v=6`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (!json) return;
-        enData = json;
-        bindBlocks();
-        if (typeof MutationObserver !== 'undefined') {
-          const obs = new MutationObserver(() => {
-            if (!body.classList.contains('is-admin') && !isTransitioning) bindBlocks();
-          });
-          obs.observe(mainEl, { childList: true, subtree: true });
-        }
-      })
-      .catch(() => {});
-
     /* 導覽列單一連結直接觸發星軌文 */
     let activeNavTerm = null;
     document.addEventListener('pointerover', (e) => {
@@ -1109,46 +899,118 @@
           activeNavTerm = t;
           activateTerm(t);
         }
-        return;
       }
-      const sent = e.target.closest('.gazu-sent');
-      if (sent) openSentence(sent);
     });
 
     document.addEventListener('pointerout', (e) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || !activeNavTerm) return;
       const rel = e.relatedTarget;
-      if (activeNavTerm) {
-        const navLink = activeNavTerm.closest('a');
-        if (!rel || !navLink || !navLink.contains(rel)) {
-          deactivateTerm(activeNavTerm);
-          activeNavTerm = null;
-        }
-      }
-      if (activeHost && (!rel || !activeHost.contains(rel))) {
-        closeHost(activeHost);
+      const navLink = activeNavTerm.closest('a');
+      if (!rel || !navLink || !navLink.contains(rel)) {
+        deactivateTerm(activeNavTerm);
+        activeNavTerm = null;
       }
     });
 
-    /* 手機版：輕點單一句子，展開該句英文星軌文並隨機解碼 */
+    /* 中文內文：滑鼠圓圈範圍內隨機輕閃星軌文後還原原字（零排版推動、零錯位） */
+    const ZH_SHIMMER_SKIP = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'OPTION', 'SVG', 'PATH', 'CODE', 'IMG']);
+    let shimmerChars = [];
+
+    function wrapChineseChars() {
+      if (body.classList.contains('is-admin')) return;
+      const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const val = node.nodeValue;
+          if (!val || !/[\u4e00-\u9fff]/.test(val)) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p || ZH_SHIMMER_SKIP.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+          if (p.closest('.gazu-zh-ch, .brand-glyph, .nav-toggle, [contenteditable="true"], .cms-bar, .cms-panel')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach((tn) => {
+        const text = tn.nodeValue;
+        const frag = document.createDocumentFragment();
+        for (const ch of text) {
+          if (/[\u4e00-\u9fff]/.test(ch)) {
+            const sp = document.createElement('span');
+            sp.className = 'gazu-zh-ch';
+            sp.dataset.zh = ch;
+            sp.textContent = ch;
+            frag.appendChild(sp);
+          } else {
+            frag.appendChild(document.createTextNode(ch));
+          }
+        }
+        if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+      });
+      shimmerChars = Array.from(mainEl.querySelectorAll('.gazu-zh-ch'));
+    }
+
+    function flashChar(el) {
+      if (el.dataset.flashing === '1' || Math.random() > 0.34) return;
+      el.dataset.flashing = '1';
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) el.style.width = `${w}px`;
+      el.classList.add('is-locked', 'is-glyph');
+      let ticks = 0;
+      const total = 3 + Math.floor(Math.random() * 3);
+      const t = setInterval(() => {
+        ticks += 1;
+        if (ticks >= total) {
+          clearInterval(t);
+          el.classList.remove('is-locked', 'is-glyph');
+          el.style.width = '';
+          el.textContent = el.dataset.zh;
+          setTimeout(() => { el.dataset.flashing = '0'; }, 360);
+        } else {
+          el.textContent = SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+        }
+      }, 65);
+    }
+
+    function triggerShimmerAt(px, py) {
+      const R = 58;
+      for (let i = 0; i < shimmerChars.length; i++) {
+        const el = shimmerChars[i];
+        if (!el.isConnected) continue;
+        const r = el.getBoundingClientRect();
+        if (r.bottom < py - R || r.top > py + R || r.right < px - R || r.left > px + R) continue;
+        const cx = (r.left + r.right) / 2;
+        const cy = (r.top + r.bottom) / 2;
+        if (Math.hypot(cx - px, cy - py) <= R) {
+          flashChar(el);
+        }
+      }
+    }
+
+    wrapChineseChars();
+
+    let shimmerPending = false;
+    let lastX = 0;
+    let lastY = 0;
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!shimmerPending) {
+        shimmerPending = true;
+        requestAnimationFrame(() => {
+          shimmerPending = false;
+          triggerShimmerAt(lastX, lastY);
+        });
+      }
+    }, { passive: true });
+
     document.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
       if (e.target.closest('a, button, [contenteditable="true"], .site-nav')) return;
-      const sent = e.target.closest('.gazu-sent');
-      if (!sent) {
-        if (touchTimer) {
-          clearTimeout(touchTimer);
-          touchTimer = null;
-        }
-        if (activeHost) closeHost(activeHost);
-        return;
-      }
-      if (touchTimer) clearTimeout(touchTimer);
-      openSentence(sent);
-      touchTimer = setTimeout(() => {
-        if (activeHost) closeHost(activeHost);
-        touchTimer = null;
-      }, 3600);
+      triggerShimmerAt(e.clientX, e.clientY);
     }, { passive: true });
   }
 
