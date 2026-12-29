@@ -429,6 +429,15 @@ img {
   text-wrap: pretty;
 }
 
+body[data-lang="en"] .home-lead,
+body[data-lang="en"] .masthead-lead,
+body[data-lang="en"] .chapter-body p,
+body[data-lang="ms"] .home-lead,
+body[data-lang="ms"] .masthead-lead,
+body[data-lang="ms"] .chapter-body p {
+  text-align: left;
+}
+
 .chapter-body p + p {
   margin-top: 1.1rem;
 }
