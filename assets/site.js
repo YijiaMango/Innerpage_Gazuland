@@ -84,7 +84,7 @@
     el.innerHTML = `
       <div class="footer-inner">
         <span class="footer-mark">戈茲島 GAZULAND</span>
-        <span class="gazu-glyph" aria-hidden="true">GAZU</span>
+        <span class="num">WORLD ARCHIVE</span>
       </div>
     `;
   }
