@@ -775,6 +775,14 @@ body.is-admin {
   border-color: var(--accent);
 }
 
+.cms-modal-error {
+  min-height: 1.25rem;
+  margin-top: -0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+  color: #9e3a3a;
+}
+
 .cms-modal-actions {
   display: flex;
   flex-wrap: wrap;

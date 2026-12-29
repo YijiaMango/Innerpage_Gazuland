@@ -1,6 +1,7 @@
 /* =========================================================
-   戈茲島 Gazuland — 輕量網頁管理員模式（免編輯 HTML）
-   支援：即時網頁文字編輯、章節增刪排序、本機草稿、一鍵發布至 GitHub Pages
+   戈茲島 Gazuland — 管理員模式（GitHub 寫入權限即時驗證）
+   - 移除典型 ?admin=1 參數，改以低調觸發＋即時驗證 GitHub Token 權限
+   - 外人無法進入編輯介面，更無法發布修改
    ========================================================= */
 (function () {
   'use strict';
@@ -11,7 +12,8 @@
 
   const STORAGE_DRAFT = 'gazu_cms_draft_v1';
   const STORAGE_TOKEN = 'gazu_gh_token_v1';
-  const SESSION_ADMIN = 'gazu_cms_admin_active';
+  const SESSION_VERIFIED = 'gazu_cms_verified_v2';
+  const SESSION_USER = 'gazu_cms_user_v2';
 
   const REPO_OWNER = 'YijiaMango';
   const REPO_NAME = 'Innerpage_Gazuland';
@@ -23,6 +25,7 @@
   let isAdmin = false;
   let isDirty = false;
   let isPublishing = false;
+  let verifiedLabel = '';
 
   /* ---------- 工具函式 ---------- */
   function deepClone(obj) {
@@ -53,9 +56,7 @@
     if (!workingData) return;
     try {
       localStorage.setItem(STORAGE_DRAFT, JSON.stringify(workingData));
-    } catch (_) {
-      /* 忽略私密瀏覽限制 */
-    }
+    } catch (_) {}
     isDirty = JSON.stringify(workingData) !== JSON.stringify(publishedData);
     updateAdminStatus();
   }
@@ -70,8 +71,7 @@
   function loadDraft() {
     try {
       const raw = localStorage.getItem(STORAGE_DRAFT);
-      if (!raw) return null;
-      return JSON.parse(raw);
+      return raw ? JSON.parse(raw) : null;
     } catch (_) {
       return null;
     }
@@ -90,6 +90,58 @@
       if (val) localStorage.setItem(STORAGE_TOKEN, val.trim());
       else localStorage.removeItem(STORAGE_TOKEN);
     } catch (_) {}
+  }
+
+  function clearSession() {
+    try {
+      sessionStorage.removeItem(SESSION_VERIFIED);
+      sessionStorage.removeItem(SESSION_USER);
+    } catch (_) {}
+  }
+
+  /* ---------- GitHub 帳號與倉庫寫入權限驗證 ---------- */
+  async function verifyGitHubToken(token) {
+    const clean = (token || '').trim();
+    if (!clean) {
+      throw new Error('請輸入 GitHub Token');
+    }
+
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${clean}`,
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+
+    const repoRes = await fetch(
+      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}?t=${Date.now()}`,
+      { headers, cache: 'no-store' }
+    );
+
+    if (repoRes.status === 401) {
+      throw new Error('Token 無效或已過期');
+    }
+    if (!repoRes.ok) {
+      throw new Error(`無法驗證倉庫權限（HTTP ${repoRes.status}）`);
+    }
+
+    const repoData = await repoRes.json();
+    if (!repoData.permissions || repoData.permissions.push !== true) {
+      throw new Error(`此 Token 不具備 ${REPO_OWNER}/${REPO_NAME} 的寫入權限`);
+    }
+
+    let accountName = REPO_OWNER;
+    try {
+      const userRes = await fetch(`https://api.github.com/user?t=${Date.now()}`, {
+        headers,
+        cache: 'no-store'
+      });
+      if (userRes.ok) {
+        const u = await userRes.json();
+        if (u && u.login) accountName = u.login;
+      }
+    } catch (_) {}
+
+    return accountName;
   }
 
   /* ---------- 建立純文字段落／編輯器 ---------- */
@@ -266,7 +318,7 @@
     }
   }
 
-  /* ---------- 內頁渲染（tree / ecology / spaces / residents / glyphs） ---------- */
+  /* ---------- 內頁渲染 ---------- */
   function renderInnerPage(data) {
     const p = data[pageKey];
     if (!p) return;
@@ -293,7 +345,6 @@
       }
     }
 
-    /* 四大族專屬四欄區（僅 ecology 頁） */
     const tribesHost = document.querySelector('[data-cms="ecology.tribes"]');
     if (tribesHost && Array.isArray(p.tribes)) {
       bindInlineEditable(
@@ -326,7 +377,6 @@
       });
     }
 
-    /* 動態章節帶列表 */
     const sectionsHost = document.querySelector('[data-cms="page.sections"]');
     if (!sectionsHost || !Array.isArray(p.sections)) return;
 
@@ -357,55 +407,50 @@
         ctrl.className = 'cms-section-controls';
 
         if (idx > 0) {
-          const up = makeMiniBtn('上移', () => {
+          ctrl.appendChild(makeMiniBtn('上移', () => {
             const tmp = p.sections[idx - 1];
             p.sections[idx - 1] = p.sections[idx];
             p.sections[idx] = tmp;
             saveDraft();
             renderCurrentPage();
-          });
-          ctrl.appendChild(up);
+          }));
         }
 
         if (idx < p.sections.length - 1) {
-          const down = makeMiniBtn('下移', () => {
+          ctrl.appendChild(makeMiniBtn('下移', () => {
             const tmp = p.sections[idx + 1];
             p.sections[idx + 1] = p.sections[idx];
             p.sections[idx] = tmp;
             saveDraft();
             renderCurrentPage();
-          });
-          ctrl.appendChild(down);
+          }));
         }
 
-        const plateToggle = makeMiniBtn(sec.hasPlate ? '隱藏圖框' : '加入圖框', () => {
+        ctrl.appendChild(makeMiniBtn(sec.hasPlate ? '隱藏圖框' : '加入圖框', () => {
           sec.hasPlate = !sec.hasPlate;
           if (sec.hasPlate && !sec.plateCaption) {
             sec.plateCaption = `Plate ${displayNum} — 視覺預留`;
           }
           saveDraft();
           renderCurrentPage();
-        });
-        ctrl.appendChild(plateToggle);
+        }));
 
         if (sec.hasPlate) {
-          const imgBtn = makeMiniBtn(sec.plateImage ? '換圖' : '貼圖網址', () => {
+          ctrl.appendChild(makeMiniBtn(sec.plateImage ? '換圖' : '貼圖網址', () => {
             const next = window.prompt('輸入圖片網址（留空則恢復純色預留框）：', sec.plateImage || '');
             if (next === null) return;
             sec.plateImage = next.trim();
             saveDraft();
             renderCurrentPage();
-          });
-          ctrl.appendChild(imgBtn);
+          }));
         }
 
-        const del = makeMiniBtn('刪除', () => {
+        ctrl.appendChild(makeMiniBtn('刪除', () => {
           if (!window.confirm(`確定刪除章節「${sec.heading || displayNum}」？`)) return;
           p.sections.splice(idx, 1);
           saveDraft();
           renderCurrentPage();
-        }, true);
-        ctrl.appendChild(del);
+        }, true));
 
         side.appendChild(ctrl);
       }
@@ -489,7 +534,7 @@
     renderAdminBar();
   }
 
-  /* ---------- 管理員底部控制列與 GitHub 發布 ---------- */
+  /* ---------- 管理員底部控制列 ---------- */
   function renderAdminBar() {
     let bar = document.getElementById('cms-admin-bar');
     if (!isAdmin) {
@@ -505,27 +550,29 @@
         <div class="cms-bar-inner">
           <div class="cms-bar-status">
             <span class="cms-dot"></span>
-            <strong>管理員模式</strong>
-            <span class="cms-status-msg" id="cms-status-msg">直接點擊頁面文字即可編輯</span>
+            <strong id="cms-user-label">已驗證</strong>
+            <span class="cms-status-msg" id="cms-status-msg">點擊頁面文字即可編輯</span>
           </div>
           <div class="cms-bar-actions">
             <button type="button" class="cms-btn is-primary" id="cms-publish-btn">發布到網站</button>
-            <button type="button" class="cms-btn" id="cms-token-btn">GitHub 設定</button>
             <button type="button" class="cms-btn" id="cms-export-btn">匯出</button>
             <button type="button" class="cms-btn" id="cms-reset-btn">還原</button>
             <button type="button" class="cms-btn" id="cms-exit-btn">退出</button>
+            <button type="button" class="cms-btn" id="cms-logout-btn">登出帳號</button>
           </div>
         </div>
       `;
       document.body.appendChild(bar);
 
       bar.querySelector('#cms-publish-btn').addEventListener('click', publishToGitHub);
-      bar.querySelector('#cms-token-btn').addEventListener('click', openTokenModal);
       bar.querySelector('#cms-export-btn').addEventListener('click', exportJson);
       bar.querySelector('#cms-reset-btn').addEventListener('click', resetDraft);
       bar.querySelector('#cms-exit-btn').addEventListener('click', exitAdminMode);
+      bar.querySelector('#cms-logout-btn').addEventListener('click', logoutAccount);
     }
 
+    const userEl = bar.querySelector('#cms-user-label');
+    if (userEl) userEl.textContent = verifiedLabel ? `管理員 · ${verifiedLabel}` : '管理員模式';
     updateAdminStatus();
   }
 
@@ -569,30 +616,34 @@
 
   function exitAdminMode() {
     isAdmin = false;
-    try {
-      sessionStorage.removeItem(SESSION_ADMIN);
-    } catch (_) {}
-    if (window.location.search.includes('admin=')) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('admin');
-      window.history.replaceState({}, '', url.toString());
-    }
+    clearSession();
     renderCurrentPage();
   }
 
-  function enterAdminMode() {
+  function logoutAccount() {
+    if (!window.confirm('確定清除此裝置儲存的 GitHub 驗證並退出管理員模式？')) return;
+    setToken('');
+    verifiedLabel = '';
+    exitAdminMode();
+  }
+
+  function activateVerifiedAdmin(accountName) {
     isAdmin = true;
+    verifiedLabel = accountName || REPO_OWNER;
     try {
-      sessionStorage.setItem(SESSION_ADMIN, '1');
+      sessionStorage.setItem(SESSION_VERIFIED, '1');
+      sessionStorage.setItem(SESSION_USER, verifiedLabel);
     } catch (_) {}
-    if (!workingData && publishedData) {
+
+    if (publishedData) {
       workingData = loadDraft() || deepClone(publishedData);
       isDirty = JSON.stringify(workingData) !== JSON.stringify(publishedData);
     }
     renderCurrentPage();
   }
 
-  function openTokenModal() {
+  /* ---------- GitHub 身分驗證彈窗（未通過驗證不進入管理介面） ---------- */
+  function openAuthModal(initialError) {
     const existing = document.getElementById('cms-modal');
     if (existing) existing.remove();
 
@@ -601,56 +652,87 @@
     modal.className = 'cms-modal-backdrop';
     modal.innerHTML = `
       <div class="cms-modal" role="dialog" aria-modal="true" aria-labelledby="cms-modal-title">
-        <h3 id="cms-modal-title">GitHub 發布設定</h3>
+        <h3 id="cms-modal-title">GitHub 帳號權限驗證</h3>
         <p class="cms-modal-desc">
-          設定一次 GitHub Fine-Grained Token 後，即可直接在本網頁一鍵儲存並發布到 <code>${REPO_OWNER}/${REPO_NAME}</code>（Token 僅儲存在你這台裝置的瀏覽器本機，不會上傳至網站）。
+          必須通過 <code>${REPO_OWNER}/${REPO_NAME}</code> 寫入權限驗證，才會開啟管理員編輯介面。Token 僅儲存在你這台裝置的瀏覽器本機。
         </p>
         <ol class="cms-modal-steps">
-          <li>開啟 GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens</li>
+          <li>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens</li>
           <li>Repository access 僅勾選 <strong>${REPO_NAME}</strong></li>
-          <li>Permissions → Repository permissions → <strong>Contents</strong> 選 <strong>Read and write</strong>，產生後貼到下方</li>
+          <li>Repository permissions → <strong>Contents</strong> 設為 <strong>Read and write</strong></li>
         </ol>
-        <label class="cms-modal-label" for="cms-token-input">GitHub Token</label>
-        <input type="password" id="cms-token-input" class="cms-modal-input" placeholder="github_pat_..." value="">
+        <label class="cms-modal-label" for="cms-token-input">GitHub Personal Access Token</label>
+        <input type="password" id="cms-token-input" class="cms-modal-input" placeholder="github_pat_..." autocomplete="off">
+        <p id="cms-auth-error" class="cms-modal-error" role="alert"></p>
         <div class="cms-modal-actions">
-          <button type="button" class="cms-btn is-primary" id="cms-save-token">儲存 Token</button>
-          <button type="button" class="cms-btn" id="cms-clear-token">清除本機 Token</button>
-          <button type="button" class="cms-btn" id="cms-close-modal">關閉</button>
+          <button type="button" class="cms-btn is-primary" id="cms-verify-btn">驗證並進入</button>
+          <button type="button" class="cms-btn" id="cms-close-modal">取消</button>
         </div>
       </div>
     `;
     document.body.appendChild(modal);
 
     const input = modal.querySelector('#cms-token-input');
-    input.value = getToken();
+    const errEl = modal.querySelector('#cms-auth-error');
+    const verifyBtn = modal.querySelector('#cms-verify-btn');
+
+    if (initialError) errEl.textContent = initialError;
     input.focus();
 
+    async function handleVerify() {
+      const val = input.value.trim();
+      errEl.textContent = '';
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = '驗證中...';
+      try {
+        const accountName = await verifyGitHubToken(val);
+        setToken(val);
+        modal.remove();
+        activateVerifiedAdmin(accountName);
+      } catch (err) {
+        errEl.textContent = err.message || '驗證失敗';
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = '驗證並進入';
+      }
+    }
+
+    verifyBtn.addEventListener('click', handleVerify);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleVerify();
+    });
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.remove();
     });
     modal.querySelector('#cms-close-modal').addEventListener('click', () => modal.remove());
-    modal.querySelector('#cms-clear-token').addEventListener('click', () => {
-      setToken('');
-      input.value = '';
-      updateAdminStatus('已清除本機 Token');
-    });
-    modal.querySelector('#cms-save-token').addEventListener('click', () => {
-      const val = input.value.trim();
-      if (!val) {
-        window.alert('請先貼上 GitHub Token');
-        return;
-      }
-      setToken(val);
-      modal.remove();
-      updateAdminStatus('Token 已儲存於本機，現在可以按「發布到網站」');
-    });
   }
 
+  async function requestAdminEntry() {
+    if (isAdmin) {
+      exitAdminMode();
+      return;
+    }
+
+    const savedToken = getToken();
+    if (!savedToken) {
+      openAuthModal();
+      return;
+    }
+
+    try {
+      const accountName = await verifyGitHubToken(savedToken);
+      activateVerifiedAdmin(accountName);
+    } catch (err) {
+      setToken('');
+      openAuthModal(`先前儲存的驗證已失效：${err.message}`);
+    }
+  }
+
+  /* ---------- 一鍵發布至 GitHub ---------- */
   async function publishToGitHub() {
     if (isPublishing || !workingData) return;
     const token = getToken();
     if (!token) {
-      openTokenModal();
+      openAuthModal('請重新驗證 GitHub Token');
       return;
     }
 
@@ -712,17 +794,15 @@
     }
   }
 
-  /* ---------- 啟動與快捷鍵 ---------- */
+  /* ---------- 低調觸發（無 ?admin=1） ---------- */
   function setupTriggers() {
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
         e.preventDefault();
-        if (isAdmin) exitAdminMode();
-        else enterAdminMode();
+        requestAdminEntry();
       }
     });
 
-    /* 頁尾低調連點 5 下 WORLD ARCHIVE 進出管理員模式（手機操作方便） */
     let tapCount = 0;
     let tapTimer = null;
     document.addEventListener('click', (e) => {
@@ -733,25 +813,13 @@
       tapTimer = setTimeout(() => { tapCount = 0; }, 2200);
       if (tapCount >= 5) {
         tapCount = 0;
-        if (isAdmin) exitAdminMode();
-        else enterAdminMode();
+        requestAdminEntry();
       }
     });
   }
 
   async function init() {
     setupTriggers();
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('admin') === '1') {
-      isAdmin = true;
-      try { sessionStorage.setItem(SESSION_ADMIN, '1'); } catch (_) {}
-    } else if (params.get('admin') === '0') {
-      isAdmin = false;
-      try { sessionStorage.removeItem(SESSION_ADMIN); } catch (_) {}
-    } else {
-      try { isAdmin = sessionStorage.getItem(SESSION_ADMIN) === '1'; } catch (_) {}
-    }
 
     try {
       const res = await fetch(`${root}${CONTENT_PATH}?t=${Date.now()}`, { cache: 'no-store' });
@@ -765,7 +833,30 @@
     workingData = draft ? draft : deepClone(publishedData);
     isDirty = Boolean(draft) && JSON.stringify(workingData) !== JSON.stringify(publishedData);
 
-    renderCurrentPage();
+    /* 若本瀏覽器分頁已驗證過且本機仍持有 Token，跨分頁時維持管理員狀態 */
+    let hasSession = false;
+    try {
+      hasSession = sessionStorage.getItem(SESSION_VERIFIED) === '1' && Boolean(getToken());
+      verifiedLabel = sessionStorage.getItem(SESSION_USER) || '';
+    } catch (_) {}
+
+    if (hasSession) {
+      isAdmin = true;
+      renderCurrentPage();
+    } else {
+      renderCurrentPage();
+    }
+
+    /* 若網址帶 ?admin=1，先清掉網址參數，並優先進行 GitHub 身分與權限驗證 */
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === '1') {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('admin');
+      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      if (!isAdmin) {
+        requestAdminEntry();
+      }
+    }
   }
 
   if (document.readyState === 'loading') {
