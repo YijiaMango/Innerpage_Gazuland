@@ -541,6 +541,29 @@ img {
   opacity: 1;
 }
 
+/* 星軌文三十六字形展示陣列（純粹無框墨線，無小標與編號） */
+.glyph-plate-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2.2vw, 1.75rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.glyph-plate-item {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  opacity: 0.9;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.glyph-plate-item:hover {
+  transform: translateY(-2px);
+  opacity: 1;
+}
+
 /* 島上居民清單（極簡編輯細線排版，手繪去背墨線直接落於紙面） */
 .resident-core-art {
   width: 78px;
@@ -1271,5 +1294,10 @@ body.is-leaving .drift-block {
 
   .resident-desc {
     grid-column: 2;
+  }
+
+  .glyph-plate-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
   }
 }
