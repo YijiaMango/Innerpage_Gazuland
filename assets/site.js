@@ -39,7 +39,7 @@
         <a class="brand" href="${root}" aria-label="${brandLabel}（返回首頁）">
           <span class="brand-glyph">${brandGlyph}</span>
         </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">目錄</button>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟目錄">MENU</button>
         <nav class="site-nav" id="site-nav" aria-label="主導覽">
           ${navLinks}
         </nav>
@@ -53,7 +53,8 @@
       toggle.addEventListener('click', () => {
         const open = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.textContent = open ? '關閉' : '目錄';
+        toggle.setAttribute('aria-label', open ? '關閉目錄' : '開啟目錄');
+        toggle.textContent = open ? 'CLOSE' : 'MENU';
       });
     }
   }
