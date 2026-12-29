@@ -937,7 +937,7 @@
       el.classList.add('gazu-line-host');
 
       // 單句區塊或標題直接綁定
-      if (enSents.length === 1 || el.tagName === 'H1' || el.tagName === 'H2') {
+      if (enSents.length === 1 || el.tagName === 'H1' || el.tagName === 'H2' || el.classList.contains('masthead-lead') || el.classList.contains('home-lead')) {
         const line = enSents.join(' ');
         el.dataset.enLine = line;
         el.classList.add('gazu-sent');
