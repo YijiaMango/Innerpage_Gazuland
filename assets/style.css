@@ -230,7 +230,20 @@ img {
    首頁開場（建築感留白）
    ========================================================= */
 .home-hero {
-  padding: clamp(4.2rem, 10vw, 7.5rem) 0 clamp(3rem, 6vw, 4.5rem);
+  padding: clamp(3.6rem, 8vw, 6.5rem) 0 clamp(3rem, 6vw, 4.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+}
+
+.home-logo {
+  width: clamp(190px, 24vw, 290px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  justify-self: end;
+  filter: drop-shadow(0 10px 26px rgba(28, 30, 27, 0.08));
 }
 
 .home-title {
@@ -1189,6 +1202,17 @@ body.is-leaving .drift-block {
 
   .site-nav a.is-active::after {
     display: none;
+  }
+
+  .home-hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .home-logo {
+    order: -1;
+    justify-self: start;
+    width: clamp(150px, 46vw, 220px);
   }
 
   .hero-canvas {
