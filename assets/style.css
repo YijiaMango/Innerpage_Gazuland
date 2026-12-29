@@ -793,7 +793,7 @@ a .gazu-term {
   display: inline-block;
   height: 1em;
   line-height: 1;
-  vertical-align: -0.06em;
+  vertical-align: baseline;
   overflow: visible;
 }
 
@@ -802,51 +802,48 @@ a .gazu-term {
   white-space: nowrap;
   height: 1em;
   line-height: 1;
-  vertical-align: -0.08em;
+  vertical-align: baseline;
   text-align: center;
   overflow: visible;
   transform-origin: center center;
 }
 
-/* 中文版單句星軌文注記（滑鼠懸停／輕點單一句子，僅展開該句對應英文星軌文） */
+/* 中文版單句星軌文注記（浮動於句子／標題下方行間，無底色、零推動版面） */
 .gazu-line-host {
   position: relative;
 }
 
 .gazu-sent {
   cursor: default;
-  border-radius: 2px;
-  transition: color 0.25s ease, background-color 0.25s ease;
+  transition: color 0.25s ease;
 }
 
 .gazu-sent.is-sent-active {
   color: var(--ink);
-  background-color: rgba(45, 76, 62, 0.06);
 }
 
 .gazu-line-sub {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.14rem);
+  z-index: 5;
   display: block;
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   letter-spacing: 0.04em;
-  line-height: 1.5;
+  line-height: 1.35;
   color: var(--accent);
   text-align: left;
-  max-height: 0;
+  max-width: min(100%, 42rem);
   opacity: 0;
-  overflow: hidden;
-  margin-top: 0;
+  transform: translateY(-3px);
   pointer-events: none;
-  transition:
-    max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    margin-top 0.28s ease;
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gazu-line-host.is-line-on > .gazu-line-sub {
-  max-height: 10rem;
   opacity: 0.9;
-  margin-top: 0.35rem;
+  transform: translateY(0);
 }
 
 /* 等寬置中字槽：消除 GazuSymbol 不同字母寬度造成的跳動抖動 */
