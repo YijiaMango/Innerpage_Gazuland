@@ -330,6 +330,25 @@
     }
   }
 
+  function resolveAssetUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
+    if (/^(https?:\/\/|\/|\.{1,2}\/)/i.test(trimmed)) return trimmed;
+    return `${root}${trimmed}`;
+  }
+
+  function buildResidentPortrait(imageUrl, altText, className) {
+    if (!isSafeImageUrl(imageUrl)) return null;
+    const img = document.createElement('img');
+    img.src = resolveAssetUrl(imageUrl);
+    img.alt = altText || '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.className = className;
+    return img;
+  }
+
   /* ---------- 首頁渲染 ---------- */
   function renderHome(data) {
     const h = data.home;
@@ -470,7 +489,10 @@
       coresHost.innerHTML = '';
       p.cores.forEach((person) => {
         const item = document.createElement('div');
-        item.className = 'editorial-item';
+        item.className = 'editorial-item resident-core-item';
+
+        const art = buildResidentPortrait(person.image, person.name, 'resident-core-art');
+        if (art) item.appendChild(art);
 
         const head = document.createElement('div');
         head.className = 'resident-head';
@@ -491,6 +513,20 @@
 
         item.appendChild(head);
         item.appendChild(bodyWrap);
+
+        if (isEditingActive()) {
+          const ctrl = document.createElement('div');
+          ctrl.className = 'cms-section-controls';
+          ctrl.appendChild(makeMiniBtn(person.image ? '換圖' : '貼圖網址', () => {
+            const next = window.prompt('輸入角色圖片路徑或網址（留空隱藏）：', person.image || '');
+            if (next === null) return;
+            person.image = next.trim();
+            saveDraft();
+            renderCurrentPage();
+          }));
+          item.appendChild(ctrl);
+        }
+
         coresHost.appendChild(item);
       });
     }
@@ -517,6 +553,11 @@
           const row = document.createElement('li');
           row.className = 'resident-row';
 
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'resident-thumb-col';
+          const thumb = buildResidentPortrait(person.image, person.name, 'resident-thumb');
+          if (thumb) thumbWrap.appendChild(thumb);
+
           const nameCol = document.createElement('div');
           nameCol.className = 'resident-name-col';
 
@@ -535,6 +576,7 @@
           descCol.className = 'resident-desc';
           renderBodyInto(descCol, person.body, (v) => { person.body = v; saveDraft(); });
 
+          row.appendChild(thumbWrap);
           row.appendChild(nameCol);
           row.appendChild(descCol);
 
@@ -559,6 +601,13 @@
                 drawCitizens();
               }));
             }
+            ctrl.appendChild(makeMiniBtn(person.image ? '換圖' : '貼圖', () => {
+              const next = window.prompt('輸入角色圖片路徑或網址（留空隱藏）：', person.image || '');
+              if (next === null) return;
+              person.image = next.trim();
+              saveDraft();
+              drawCitizens();
+            }));
             ctrl.appendChild(makeMiniBtn('刪除', () => {
               if (!window.confirm(`確定刪除居民「${person.name || '未命名'}」？`)) return;
               p.citizens.splice(idx, 1);

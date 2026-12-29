@@ -274,9 +274,9 @@
       }
     });
 
-    /* 2. 純圖片畫幅與編輯框（不含已拆字子層者）同步水平淡出，避免雙重位移 */
+    /* 2. 純圖片畫幅、角色手繪與編輯框（不含已拆字子層者）同步水平淡出，避免雙重位移 */
     const visualBlocks = document.querySelectorAll(
-      '.media-box, .page-main [contenteditable="true"], .page-main textarea'
+      '.media-box, .resident-core-art, .resident-thumb, .page-main [contenteditable="true"], .page-main textarea'
     );
     visualBlocks.forEach((el) => {
       el.classList.add('drift-block');
