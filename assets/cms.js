@@ -256,6 +256,8 @@
       const img = document.createElement('img');
       img.src = imageUrl.trim();
       img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
       img.className = 'media-img';
       boxEl.appendChild(img);
       boxEl.classList.add('has-image');

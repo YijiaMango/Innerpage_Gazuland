@@ -103,6 +103,7 @@ img {
   position: sticky;
   top: 0;
   z-index: 50;
+  min-height: 60px;
   background-color: rgba(246, 244, 239, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--rule);
