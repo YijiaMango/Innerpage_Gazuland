@@ -762,21 +762,26 @@ img {
   color: var(--ink-faint);
 }
 
-/* 滑鼠懸停中文詞 → 轉換星軌文 */
+/* 滑鼠懸停詞彙 → 柔和漸變轉換星軌文 */
 .gazu-term {
   display: inline;
   cursor: default;
-  transition: color 0.16s ease;
+  opacity: 1;
+  transition: color 0.36s ease, opacity 0.28s ease, letter-spacing 0.32s ease;
 }
 
 a .gazu-term {
   cursor: pointer;
 }
 
+.gazu-term.is-fading {
+  opacity: 0.28;
+}
+
 .gazu-term.is-glyph {
   font-family: 'GazuSymbol', var(--font-mono);
   font-size: 0.96em;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--accent);
 }
 

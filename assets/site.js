@@ -542,7 +542,97 @@
     '救贖': 'SALVATION',
     '自由': 'FREEDOM',
     '轉盤': 'TURNTABLE',
-    '齒輪': 'GEAR'
+    '齒輪': 'GEAR',
+    '光合代謝': 'METABOLISM',
+    '中央光合區': 'CORE PLAZA',
+    '溫室': 'GREENHOUSE',
+    '果園': 'ORCHARD',
+    '峽谷': 'CANYON',
+    '斷崖': 'CLIFF',
+    '通道': 'CORRIDOR',
+    '平台': 'PLATFORM',
+    '穹頂': 'DOME',
+    '遺跡': 'RUINS',
+    '根系': 'ROOTS',
+    '根網': 'ROOTNET',
+    '水路': 'WATERWAY',
+    '濕度': 'HUMIDITY',
+    '氧氣': 'OXYGEN',
+    '纖維': 'FIBER',
+    '樹脂': 'RESIN',
+    '藤蔓': 'VINES',
+    '骨骼': 'BONES',
+    '皮毛': 'FUR',
+    '電芯': 'CELL',
+    '水霧': 'MIST',
+    '冷卻': 'COOLING',
+    '暗區': 'DARK ZONE',
+    '未知': 'UNKNOWN',
+    '共存': 'COEXIST',
+    '共生': 'SYMBIOSIS',
+    '平衡': 'BALANCE',
+    '循環': 'CYCLE',
+    '生態': 'ECOLOGY',
+    '重力': 'GRAVITY',
+    '空間': 'SPACE',
+    '居民': 'RESIDENT',
+    '島民': 'ISLANDER',
+    '故事': 'STORY',
+    '時間': 'TIME',
+    '距離': 'DISTANCE',
+    '影子': 'SHADOW',
+    '溫柔': 'TENDER',
+    '微笑': 'SMILE',
+    '答案': 'ANSWER',
+    '遠方': 'AFAR',
+    '漂流': 'DRIFT',
+    '軌道': 'ORBIT',
+    '光芒': 'LIGHT',
+    '光影': 'SHADOWLIGHT',
+    '聲音': 'SOUND',
+    '旋律': 'MELODY',
+    '餅乾': 'COOKIE',
+    '鐵鏽': 'RUST',
+    '石板': 'STONE',
+    '太陽': 'SUN',
+    '朋友': 'FRIEND',
+    '名字': 'NAME',
+    '世界': 'WORLD',
+    '生命': 'LIFE',
+    '結構': 'STRUCTURE',
+    '工具': 'TOOL',
+    '日常': 'DAILY',
+    '邊界': 'BORDER',
+    '航行': 'VOYAGE',
+    '紀錄': 'ARCHIVE',
+    '記憶': 'MEMORY',
+    '呼吸': 'BREATHE',
+    '溫暖': 'WARM',
+    '安靜': 'QUIET',
+    '緩慢': 'SLOW',
+    '微風': 'BREEZE',
+    '星圖': 'STARMAP',
+    '星星': 'STARS',
+    '陽光': 'SUNLIGHT',
+    '文明': 'CULTURE',
+    '文化': 'CULTURE',
+    '靈魂': 'SOUL',
+    '歡迎': 'WELCOME',
+    '幸福': 'JOY',
+    '快樂': 'HAPPY',
+    '寂靜': 'SILENCE',
+    '旅人': 'TRAVELER',
+    '記號': 'MARK',
+    '引擎': 'ENGINE',
+    '警報': 'ALARM',
+    '窗口': 'WINDOW',
+    '白天': 'DAYTIME',
+    '黑夜': 'NIGHT',
+    '天空': 'SKY',
+    '泥土': 'SOIL',
+    '果實': 'FRUIT',
+    '核心': 'CORE',
+    '巨樹': 'GREAT TREE'
   };
 
   const TERM_KEYS = Object.keys(TERM_MAP).sort((a, b) => b.length - a.length);
@@ -550,26 +640,31 @@
   const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'OPTION', 'SVG', 'PATH', 'CODE']);
   let termObserver = null;
   let isWrappingTerms = false;
+  const termRestoreTimers = new WeakMap();
 
   function wrapTermsInContainer(container) {
-    if (!container || isEn || body.classList.contains('is-admin') || isWrappingTerms) return;
+    if (!container || body.classList.contains('is-admin') || isWrappingTerms) return;
     isWrappingTerms = true;
     if (termObserver) termObserver.disconnect();
     try {
       const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
           const val = node.nodeValue;
-          if (!val || !TERM_REGEX.test(val)) {
-            TERM_REGEX.lastIndex = 0;
-            return NodeFilter.FILTER_REJECT;
-          }
-          TERM_REGEX.lastIndex = 0;
+          if (!val) return NodeFilter.FILTER_REJECT;
           const p = node.parentElement;
           if (!p) return NodeFilter.FILTER_REJECT;
           if (SKIP_TAGS.has(p.tagName)) return NodeFilter.FILTER_REJECT;
           if (p.closest('.gazu-term, .brand-glyph, .nav-toggle, .lang-switch, [contenteditable="true"], .cms-bar, .cms-panel')) {
             return NodeFilter.FILTER_REJECT;
           }
+          if (isEn) {
+            return /[A-Za-z]{2,}/.test(val) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+          if (!TERM_REGEX.test(val)) {
+            TERM_REGEX.lastIndex = 0;
+            return NodeFilter.FILTER_REJECT;
+          }
+          TERM_REGEX.lastIndex = 0;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -578,24 +673,27 @@
       let n;
       while ((n = walker.nextNode())) targets.push(n);
 
+      const enWordRegex = /\b([A-Za-z]{2,})\b/g;
+
       targets.forEach((textNode) => {
         const text = textNode.nodeValue;
-        TERM_REGEX.lastIndex = 0;
+        const regex = isEn ? enWordRegex : TERM_REGEX;
+        regex.lastIndex = 0;
         const frag = document.createDocumentFragment();
         let lastIdx = 0;
         let match;
-        while ((match = TERM_REGEX.exec(text)) !== null) {
+        while ((match = regex.exec(text)) !== null) {
           if (match.index > lastIdx) {
             frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
           }
-          const zh = match[0];
+          const word = match[0];
           const span = document.createElement('span');
           span.className = 'gazu-term';
-          span.dataset.zh = zh;
-          span.dataset.en = TERM_MAP[zh];
-          span.textContent = zh;
+          span.dataset.zh = word;
+          span.dataset.en = isEn ? word.toUpperCase() : TERM_MAP[word];
+          span.textContent = word;
           frag.appendChild(span);
-          lastIdx = match.index + zh.length;
+          lastIdx = match.index + word.length;
         }
         if (lastIdx < text.length) {
           frag.appendChild(document.createTextNode(text.slice(lastIdx)));
@@ -614,7 +712,6 @@
   }
 
   function initHoverOrbitalTerms() {
-    if (isEn) return;
     const hoverCapable = window.matchMedia && window.matchMedia('(hover: hover)').matches;
     if (!hoverCapable) return;
 
@@ -627,20 +724,42 @@
       if (body.classList.contains('is-admin')) return;
       const el = e.target.closest('.gazu-term');
       if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
-      el.classList.add('is-glyph');
-      scrambleGlyph(el, el.dataset.en, 36, false);
+      const pend = termRestoreTimers.get(el);
+      if (pend) {
+        clearTimeout(pend);
+        termRestoreTimers.delete(el);
+      }
+      el.classList.add('is-fading');
+      const t = setTimeout(() => {
+        el.classList.add('is-glyph');
+        el.classList.remove('is-fading');
+        scrambleGlyph(el, el.dataset.en, 42, false);
+        termRestoreTimers.delete(el);
+      }, 140);
+      termRestoreTimers.set(el, t);
     });
 
     document.addEventListener('mouseout', (e) => {
       const el = e.target.closest('.gazu-term');
       if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+      const pend = termRestoreTimers.get(el);
+      if (pend) {
+        clearTimeout(pend);
+        termRestoreTimers.delete(el);
+      }
       const prevTimer = activeTimers.get(el);
       if (prevTimer) {
         clearInterval(prevTimer);
         activeTimers.delete(el);
       }
-      el.classList.remove('is-glyph');
-      el.textContent = el.dataset.zh;
+      el.classList.add('is-fading');
+      const t = setTimeout(() => {
+        el.classList.remove('is-glyph');
+        el.textContent = el.dataset.zh;
+        el.classList.remove('is-fading');
+        termRestoreTimers.delete(el);
+      }, 180);
+      termRestoreTimers.set(el, t);
     });
 
     if (mainEl && typeof MutationObserver !== 'undefined') {
