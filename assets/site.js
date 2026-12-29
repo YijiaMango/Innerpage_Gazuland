@@ -87,7 +87,7 @@
     el.innerHTML = `
       <div class="footer-inner">
         <span class="footer-mark">戈茲島 GAZULAND</span>
-        <span class="num">WORLD ARCHIVE</span>
+        <span class="num" data-admin-trigger style="cursor: default; user-select: none;">WORLD ARCHIVE</span>
       </div>
     `;
   }

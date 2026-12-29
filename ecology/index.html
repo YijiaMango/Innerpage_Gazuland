@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css?v=5">
+  <link rel="stylesheet" href="../assets/style.css?v=6">
 </head>
 <body data-root="../" data-page="ecology">
   <header id="site-header"></header>
@@ -16,63 +16,50 @@
     <header class="page-masthead">
       <div class="masthead-meta">
         <span class="num">02</span>
-        <span class="masthead-en">Tribes &amp; Ecology</span>
+        <span class="masthead-en" data-cms="page.en">Tribes and Ecology</span>
       </div>
-      <h1 class="masthead-title">四大族與生態</h1>
-      <p class="masthead-lead">
+      <h1 class="masthead-title" data-cms="page.title">四大族與生態</h1>
+      <div class="masthead-lead" data-cms="page.lead">
         四種生命樣態在島上各司其職，構成日常的平衡與循環。
-      </p>
+      </div>
     </header>
 
     <section class="chapter-band">
       <div class="chapter-side">
         <span class="num">02.1</span>
-        <h2 class="chapter-heading">四大種族</h2>
+        <h2 class="chapter-heading" data-cms="ecology.tribesHeading">四大種族</h2>
       </div>
       <div class="chapter-body">
-        <div class="editorial-columns">
-          <div class="editorial-item">
-            <span class="num">I</span>
-            <h3>植物族</h3>
-            <p>內容建構中。</p>
-          </div>
-          <div class="editorial-item">
-            <span class="num">II</span>
-            <h3>動物族</h3>
-            <p>內容建構中。</p>
-          </div>
-          <div class="editorial-item">
-            <span class="num">III</span>
-            <h3>機械族</h3>
-            <p>內容建構中。</p>
-          </div>
-          <div class="editorial-item">
-            <span class="num">IV</span>
-            <h3>元素族</h3>
-            <p>內容建構中。</p>
-          </div>
+        <div class="editorial-columns" data-cms="ecology.tribes">
+          <div class="editorial-item"><span class="num">I</span><h3>植物族</h3><p>內容建構中。</p></div>
+          <div class="editorial-item"><span class="num">II</span><h3>動物族</h3><p>內容建構中。</p></div>
+          <div class="editorial-item"><span class="num">III</span><h3>機械族</h3><p>內容建構中。</p></div>
+          <div class="editorial-item"><span class="num">IV</span><h3>元素族</h3><p>內容建構中。</p></div>
         </div>
       </div>
     </section>
 
-    <section class="chapter-band">
-      <div class="chapter-side">
-        <span class="num">02.2</span>
-        <h2 class="chapter-heading">生態關係</h2>
-      </div>
-      <div class="chapter-body">
-        <p>內容建構中。</p>
-        <figure class="media-frame">
-          <div class="media-box"></div>
-          <figcaption class="media-caption">Plate 02.2 &mdash; 生態關係圖預留</figcaption>
-        </figure>
-      </div>
-    </section>
+    <div data-cms="page.sections">
+      <section class="chapter-band">
+        <div class="chapter-side">
+          <span class="num">02.2</span>
+          <h2 class="chapter-heading">生態關係</h2>
+        </div>
+        <div class="chapter-body">
+          <p>內容建構中。</p>
+          <figure class="media-frame">
+            <div class="media-box"></div>
+            <figcaption class="media-caption">Plate 02.2 &mdash; 生態關係圖預留</figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
 
     <nav id="chapter-pager" aria-label="章節翻頁"></nav>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="../assets/site.js?v=5"></script>
+  <script src="../assets/site.js?v=6"></script>
+  <script src="../assets/cms.js?v=6"></script>
 </body>
 </html>

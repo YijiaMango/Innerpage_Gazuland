@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css?v=5">
+  <link rel="stylesheet" href="../assets/style.css?v=6">
 </head>
 <body data-root="../" data-page="glyphs">
   <header id="site-header"></header>
@@ -16,42 +16,35 @@
     <header class="page-masthead">
       <div class="masthead-meta">
         <span class="num">05</span>
-        <span class="masthead-en">Glyphs &amp; Life</span>
+        <span class="masthead-en" data-cms="page.en">Glyphs and Life</span>
       </div>
-      <h1 class="masthead-title">星軌文與生活</h1>
-      <p class="masthead-lead">
+      <h1 class="masthead-title" data-cms="page.title">星軌文與生活</h1>
+      <div class="masthead-lead" data-cms="page.lead">
         出現在器物、標牌與日常工藝裡的符號與生活痕跡。
-      </p>
+      </div>
     </header>
 
-    <section class="chapter-band">
-      <div class="chapter-side">
-        <span class="num">05.1</span>
-        <h2 class="chapter-heading">星軌文</h2>
-      </div>
-      <div class="chapter-body">
-        <p>內容建構中。</p>
-        <figure class="media-frame">
-          <div class="media-box"></div>
-          <figcaption class="media-caption">Plate 05.1 &mdash; 字形與符號預留</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="chapter-band">
-      <div class="chapter-side">
-        <span class="num">05.2</span>
-        <h2 class="chapter-heading">日常與器物</h2>
-      </div>
-      <div class="chapter-body">
-        <p>內容建構中。</p>
-      </div>
-    </section>
+    <div data-cms="page.sections">
+      <section class="chapter-band">
+        <div class="chapter-side">
+          <span class="num">05.1</span>
+          <h2 class="chapter-heading">星軌文</h2>
+        </div>
+        <div class="chapter-body">
+          <p>內容建構中。</p>
+          <figure class="media-frame">
+            <div class="media-box"></div>
+            <figcaption class="media-caption">Plate 05.1 &mdash; 字形與符號預留</figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
 
     <nav id="chapter-pager" aria-label="章節翻頁"></nav>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="../assets/site.js?v=5"></script>
+  <script src="../assets/site.js?v=6"></script>
+  <script src="../assets/cms.js?v=6"></script>
 </body>
 </html>

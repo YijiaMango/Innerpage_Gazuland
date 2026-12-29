@@ -7,23 +7,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body data-root="./" data-page="home">
   <header id="site-header"></header>
 
   <main class="page-main">
     <section class="home-hero">
-      <div class="home-eyebrow">World Archive &mdash; Gazuland</div>
-      <h1 class="home-title">戈茲島</h1>
-      <p class="home-lead">
+      <div class="home-eyebrow" data-cms="home.eyebrow">World Archive &mdash; Gazuland</div>
+      <h1 class="home-title" data-cms="home.title">戈茲島</h1>
+      <div class="home-lead" data-cms="home.lead">
         一座仍在運轉的島。這裡收錄島上的樹、四族、空間、居民與文字，隨時間慢慢長出全貌。
-      </p>
+      </div>
     </section>
 
-    <figure class="hero-canvas" aria-label="主視覺保留畫幅">
-      <span class="hero-canvas-caption">Gazuland / Visual Plate 00</span>
-      <span class="hero-canvas-caption">主視覺預留</span>
+    <figure class="hero-canvas" data-cms="home.plate" aria-label="主視覺保留畫幅">
+      <span class="hero-canvas-caption" data-cms="home.plateCode">Gazuland / Visual Plate 00</span>
+      <span class="hero-canvas-caption" data-cms="home.plateCaption">主視覺預留</span>
     </figure>
 
     <section class="index-section" aria-label="章節目錄">
@@ -38,9 +38,9 @@
             <span class="num">01</span>
             <span>
               <span class="index-name">巨樹與核心</span>
-              <span class="index-en">The Tree &amp; Core</span>
+              <span class="index-en">Tree and Core</span>
             </span>
-            <span class="index-summary">島嶼的根脈、呼吸與運轉之處。</span>
+            <span class="index-summary" data-cms="home.summary.tree">島嶼的根脈、呼吸與運轉之處。</span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
         </li>
@@ -50,9 +50,9 @@
             <span class="num">02</span>
             <span>
               <span class="index-name">四大族與生態</span>
-              <span class="index-en">Tribes &amp; Ecology</span>
+              <span class="index-en">Tribes and Ecology</span>
             </span>
-            <span class="index-summary">植物、動物、機械與元素在島上的共生樣貌。</span>
+            <span class="index-summary" data-cms="home.summary.ecology">植物、動物、機械與元素在島上的共生樣貌。</span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
         </li>
@@ -64,7 +64,7 @@
               <span class="index-name">島上空間</span>
               <span class="index-en">Island Spaces</span>
             </span>
-            <span class="index-summary">從地表溫室到深處與外緣的地形層次。</span>
+            <span class="index-summary" data-cms="home.summary.spaces">從地表溫室到深處與外緣的地形層次。</span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
         </li>
@@ -76,7 +76,7 @@
               <span class="index-name">島上居民</span>
               <span class="index-en">Residents</span>
             </span>
-            <span class="index-summary">生活在各處角落與站點的面孔。</span>
+            <span class="index-summary" data-cms="home.summary.residents">生活在各處角落與站點的面孔。</span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
         </li>
@@ -86,9 +86,9 @@
             <span class="num">05</span>
             <span>
               <span class="index-name">星軌文與生活</span>
-              <span class="index-en">Glyphs &amp; Life</span>
+              <span class="index-en">Glyphs and Life</span>
             </span>
-            <span class="index-summary">留在物件、牆面與日常裡的符號與字形。</span>
+            <span class="index-summary" data-cms="home.summary.glyphs">留在物件、牆面與日常裡的符號與字形。</span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
         </li>
@@ -97,6 +97,7 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/site.js?v=5"></script>
+  <script src="assets/site.js?v=6"></script>
+  <script src="assets/cms.js?v=6"></script>
 </body>
 </html>
