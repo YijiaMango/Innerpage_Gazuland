@@ -814,7 +814,7 @@ a .gazu-term {
   transform-origin: center center;
 }
 
-/* 中文版短句星軌文注記（浮動於該句行正下方並自動防溢邊，無底色、零推動版面） */
+/* 中文版短句星軌文注記（正常排版流：展開時順勢將下一句推至下一行，零重疊、零截斷、無底色） */
 .gazu-line-host {
   position: relative;
 }
@@ -829,41 +829,35 @@ a .gazu-term {
 }
 
 .gazu-line-sub {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 6;
   display: block;
+  position: static;
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.5rem;
+  font-size: 0.68rem;
   letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.5;
   color: var(--accent);
   text-align: left;
   white-space: normal;
   overflow-wrap: break-word;
-  overflow: visible;
+  max-height: 0;
   opacity: 0;
-  transform: translateY(-2px);
+  overflow: hidden;
+  margin: 0;
   pointer-events: none;
-  transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    margin 0.28s ease;
 }
 
-.gazu-line-host.is-line-on > .gazu-line-sub {
-  opacity: 0.9;
-  transform: translateY(0);
+.gazu-line-sub.is-open {
+  max-height: 10rem;
+  opacity: 0.92;
+  margin: 0.2rem 0 0.45rem;
 }
 
 .gazu-line-sub.is-centered {
-  font-size: 0.62rem;
-  line-height: 1.3;
   text-align: center;
-  transform: translate(-50%, -2px);
-}
-
-.gazu-line-host.is-line-on > .gazu-line-sub.is-centered {
-  opacity: 0.9;
-  transform: translate(-50%, 0);
 }
 
 /* 等寬置中字槽：消除 GazuSymbol 不同字母寬度造成的跳動抖動 */

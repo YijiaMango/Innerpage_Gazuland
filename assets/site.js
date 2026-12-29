@@ -1038,54 +1038,33 @@
       if (!sentEl || sentEl === activeSent || body.classList.contains('is-admin')) return;
       const host = sentEl.closest('.gazu-line-host');
       if (!host) return;
-      if (activeSent) activeSent.classList.remove('is-sent-active');
       if (activeHost && activeHost !== host) closeHost(activeHost);
+      if (activeSent) activeSent.classList.remove('is-sent-active');
 
       activeSent = sentEl;
       activeHost = host;
       sentEl.classList.add('is-sent-active');
 
+      // 直接將星軌文插在該短句後方獨立成行，順勢將下一句推至下一行（零重疊、零省略）
       let sub = host.querySelector(':scope > .gazu-line-sub');
       if (!sub) {
         sub = document.createElement('span');
         sub.className = 'gazu-line-sub';
         sub.setAttribute('aria-hidden', 'true');
-        host.appendChild(sub);
       }
-
-      // 依該短句實際所在行的座標定位在文字正下方；標題則對齊文字寬度置中
-      const hostRect = host.getBoundingClientRect();
       if (host.tagName === 'H1' || host.tagName === 'H2') {
-        const range = document.createRange();
-        const firstText = host.firstChild;
-        let textRect = hostRect;
-        if (firstText && firstText.nodeType === Node.TEXT_NODE) {
-          range.selectNodeContents(firstText);
-          textRect = range.getBoundingClientRect();
-        }
-        const centerX = (textRect.left + textRect.right) / 2 - hostRect.left;
         sub.classList.add('is-centered');
-        sub.style.top = `${Math.max(0, textRect.bottom - hostRect.top + 3).toFixed(1)}px`;
-        sub.style.left = `${centerX.toFixed(1)}px`;
-        sub.style.maxWidth = `${Math.max(160, hostRect.width).toFixed(1)}px`;
+        host.appendChild(sub);
       } else {
         sub.classList.remove('is-centered');
-        const rects = sentEl.getClientRects();
-        const anchor = rects.length > 0 ? rects[0] : sentEl.getBoundingClientRect();
-        const lineTop = Math.max(0, anchor.bottom - hostRect.top + 0);
-        const lineLeft = Math.max(0, Math.min(anchor.left - hostRect.left, Math.max(0, hostRect.width - 140)));
-        sub.style.top = `${lineTop.toFixed(1)}px`;
-        sub.style.left = `${lineLeft.toFixed(1)}px`;
-        sub.style.maxWidth = `${Math.max(120, hostRect.width - lineLeft).toFixed(1)}px`;
+        sentEl.after(sub);
       }
-
-      host.classList.add('is-line-on');
+      requestAnimationFrame(() => sub.classList.add('is-open'));
       scrambleSentence(sub, sentEl.dataset.enLine || '');
     }
 
     function closeHost(host) {
       if (!host) return;
-      host.classList.remove('is-line-on');
       host.querySelectorAll('.is-sent-active').forEach((s) => s.classList.remove('is-sent-active'));
       const sub = host.querySelector(':scope > .gazu-line-sub');
       if (sub) {
@@ -1094,6 +1073,7 @@
           clearInterval(t);
           activeTimers.delete(sub);
         }
+        sub.classList.remove('is-open');
       }
       if (activeHost === host) {
         activeHost = null;
