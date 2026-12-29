@@ -835,8 +835,17 @@ a .gazu-term {
 }
 
 .gazu-line-host.is-line-on > .gazu-line-sub {
-  opacity: 0.92;
+  opacity: 0.9;
   transform: translateY(0);
+}
+
+.gazu-line-sub.is-centered {
+  text-align: center;
+  transform: translate(-50%, -2px);
+}
+
+.gazu-line-host.is-line-on > .gazu-line-sub.is-centered {
+  transform: translate(-50%, 0);
 }
 
 /* 等寬置中字槽：消除 GazuSymbol 不同字母寬度造成的跳動抖動 */

@@ -1053,15 +1053,31 @@
         host.appendChild(sub);
       }
 
-      // 依該短句實際所在行的座標定位在文字正下方，並防止超出右邊界
+      // 依該短句實際所在行的座標定位在文字正下方；標題則對齊文字寬度置中
       const hostRect = host.getBoundingClientRect();
-      const rects = sentEl.getClientRects();
-      const anchor = rects.length > 0 ? rects[0] : sentEl.getBoundingClientRect();
-      const lineTop = Math.max(0, anchor.bottom - hostRect.top + 1);
-      const lineLeft = Math.max(0, Math.min(anchor.left - hostRect.left, Math.max(0, hostRect.width - 140)));
-      sub.style.top = `${lineTop.toFixed(1)}px`;
-      sub.style.left = `${lineLeft.toFixed(1)}px`;
-      sub.style.maxWidth = `${Math.max(120, hostRect.width - lineLeft).toFixed(1)}px`;
+      if (host.tagName === 'H1' || host.tagName === 'H2') {
+        const range = document.createRange();
+        const firstText = host.firstChild;
+        let textRect = hostRect;
+        if (firstText && firstText.nodeType === Node.TEXT_NODE) {
+          range.selectNodeContents(firstText);
+          textRect = range.getBoundingClientRect();
+        }
+        const centerX = (textRect.left + textRect.right) / 2 - hostRect.left;
+        sub.classList.add('is-centered');
+        sub.style.top = `${Math.max(0, textRect.bottom - hostRect.top + 3).toFixed(1)}px`;
+        sub.style.left = `${centerX.toFixed(1)}px`;
+        sub.style.maxWidth = `${Math.max(160, hostRect.width).toFixed(1)}px`;
+      } else {
+        sub.classList.remove('is-centered');
+        const rects = sentEl.getClientRects();
+        const anchor = rects.length > 0 ? rects[0] : sentEl.getBoundingClientRect();
+        const lineTop = Math.max(0, anchor.bottom - hostRect.top + 1);
+        const lineLeft = Math.max(0, Math.min(anchor.left - hostRect.left, Math.max(0, hostRect.width - 140)));
+        sub.style.top = `${lineTop.toFixed(1)}px`;
+        sub.style.left = `${lineLeft.toFixed(1)}px`;
+        sub.style.maxWidth = `${Math.max(120, hostRect.width - lineLeft).toFixed(1)}px`;
+      }
 
       host.classList.add('is-line-on');
       scrambleSentence(sub, sentEl.dataset.enLine || '');
