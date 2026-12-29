@@ -812,13 +812,13 @@ body.is-admin {
 }
 
 /* =========================================================
-   頁面切換轉場（全頁文字依左右方向飄散與凝聚浮現）
+   頁面切換轉場（依左右導覽順序，水平一致飄散與凝聚）
    ========================================================= */
 @keyframes gazu-settle-in {
   0% {
     opacity: 0;
-    transform: translate3d(var(--enter-x, 0px), var(--enter-y, 12px), 0);
-    filter: blur(5px);
+    transform: translate3d(var(--enter-x, 0px), 0, 0);
+    filter: blur(4px);
   }
   100% {
     opacity: 1;
@@ -830,13 +830,13 @@ body.is-admin {
 @keyframes gazu-char-drift {
   0% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0, 0, 0);
     filter: blur(0);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--dx, -48px), var(--dy, -6px), 0) rotate(var(--rot, -4deg)) scale(0.96);
-    filter: blur(6px);
+    transform: translate3d(var(--dx, -48px), var(--dy, -4px), 0);
+    filter: blur(5px);
   }
 }
 
@@ -848,29 +848,29 @@ body.is-admin {
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--block-dx, -42px), var(--block-dy, 0px), 0);
-    filter: blur(7px);
+    transform: translate3d(var(--block-dx, -42px), 0, 0);
+    filter: blur(6px);
   }
 }
 
 body.is-entering .brand-glyph {
-  animation: gazu-settle-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gazu-settle-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.is-entering .page-main > * {
-  animation: gazu-settle-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: gazu-settle-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.is-entering .page-main > *:nth-child(2) {
-  animation-delay: 0.05s;
+  animation-delay: 0.04s;
 }
 
 body.is-entering .page-main > *:nth-child(3) {
-  animation-delay: 0.1s;
+  animation-delay: 0.08s;
 }
 
 body.is-entering .page-main > *:nth-child(4) {
-  animation-delay: 0.14s;
+  animation-delay: 0.12s;
 }
 
 .drift-char {
@@ -881,21 +881,21 @@ body.is-entering .page-main > *:nth-child(4) {
 body.is-leaving .page-main,
 body.is-leaving .page-main * {
   border-color: transparent !important;
-  transition: border-color 0.36s ease;
+  transition: border-color 0.32s ease;
 }
 
 body.is-leaving .drift-char {
-  animation: gazu-char-drift 0.48s cubic-bezier(0.28, 0.08, 0.25, 1) var(--delay, 0ms) forwards;
+  animation: gazu-char-drift 0.42s cubic-bezier(0.25, 0.1, 0.25, 1) var(--delay, 0ms) forwards;
 }
 
 body.is-leaving .drift-block {
   will-change: transform, opacity, filter;
-  animation: gazu-block-drift 0.44s cubic-bezier(0.28, 0.08, 0.25, 1) var(--delay, 0ms) forwards;
+  animation: gazu-block-drift 0.4s cubic-bezier(0.25, 0.1, 0.25, 1) var(--delay, 0ms) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-glyph,
-  .page-main > *,
+  body.is-entering .brand-glyph,
+  body.is-entering .page-main > *,
   body.is-leaving .drift-char,
   body.is-leaving .drift-block {
     animation: none !important;
