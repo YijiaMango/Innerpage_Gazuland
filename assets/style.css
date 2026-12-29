@@ -1202,10 +1202,6 @@ body.is-admin {
   }
 }
 
-body.is-entering .brand-glyph {
-  animation: gazu-settle-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 body.is-entering .page-main > * {
   animation: gazu-settle-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -1243,7 +1239,6 @@ body.is-leaving .drift-block {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.is-entering .brand-glyph,
   body.is-entering .page-main > *,
   body.is-leaving .drift-char,
   body.is-leaving .drift-block {
