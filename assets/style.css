@@ -762,6 +762,46 @@ img {
   color: var(--ink-faint);
 }
 
+/* 滑鼠懸停中文詞 → 轉換星軌文 */
+.gazu-term {
+  display: inline;
+  cursor: default;
+  transition: color 0.16s ease;
+}
+
+a .gazu-term {
+  cursor: pointer;
+}
+
+.gazu-term.is-glyph {
+  font-family: 'GazuSymbol', var(--font-mono);
+  font-size: 0.96em;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.lang-switch {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint) !important;
+  border-left: 1px solid var(--rule);
+  padding-left: 0.9rem;
+  margin-left: 0.15rem;
+}
+
+.lang-switch:hover {
+  color: var(--accent) !important;
+}
+
+@media (max-width: 1120px) {
+  .lang-switch {
+    border-left: none;
+    padding-left: 0;
+    margin-left: 0;
+  }
+}
+
 /* =========================================================
    圖片置入與管理員模式樣式（僅管理員模式生效，平時零干擾）
    ========================================================= */

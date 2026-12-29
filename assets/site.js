@@ -7,15 +7,18 @@
   const body = document.body;
   const root = body.dataset.root || './';
   const current = body.dataset.page || 'home';
+  const isEn = body.dataset.lang === 'en';
+  const zhHref = isEn ? (current === 'home' ? '../' : `../../${current}/`) : null;
+  const enHref = !isEn ? (current === 'home' ? 'en/' : `../en/${current}/`) : null;
 
   const PAGES = [
-    { key: 'home', num: '00', title: '戈茲島', en: 'Gazuland', glyph: 'GAZULAND', href: '' },
-    { key: 'tree', num: '01', title: '巨樹與核心', en: 'Tree and Core', glyph: 'TREE AND CORE', href: 'tree/' },
-    { key: 'ecology', num: '02', title: '四大族與生態', en: 'Tribes and Ecology', glyph: 'TRIBES AND ECOLOGY', href: 'ecology/' },
-    { key: 'spaces', num: '03', title: '島上空間', en: 'Island Spaces', glyph: 'ISLAND SPACES', href: 'spaces/' },
-    { key: 'residents', num: '04', title: '島上居民', en: 'Residents', glyph: 'RESIDENTS', href: 'residents/' },
-    { key: 'glyphs', num: '05', title: '星軌文與生活', en: 'Glyphs and Life', glyph: 'GLYPHS AND LIFE', href: 'glyphs/' },
-    { key: 'earth', num: '06', title: '地球篇', en: 'Earth Chapter', glyph: 'EARTH CHAPTER', href: 'earth/' }
+    { key: 'home', num: '00', title: isEn ? 'Gazuland' : '戈茲島', en: 'Gazuland', glyph: 'GAZULAND', href: '' },
+    { key: 'tree', num: '01', title: isEn ? 'Tree & Core' : '巨樹與核心', en: 'Tree and Core', glyph: 'TREE AND CORE', href: 'tree/' },
+    { key: 'ecology', num: '02', title: isEn ? 'Tribes & Ecology' : '四大族與生態', en: 'Tribes and Ecology', glyph: 'TRIBES AND ECOLOGY', href: 'ecology/' },
+    { key: 'spaces', num: '03', title: isEn ? 'Island Spaces' : '島上空間', en: 'Island Spaces', glyph: 'ISLAND SPACES', href: 'spaces/' },
+    { key: 'residents', num: '04', title: isEn ? 'Residents' : '島上居民', en: 'Residents', glyph: 'RESIDENTS', href: 'residents/' },
+    { key: 'glyphs', num: '05', title: isEn ? 'Glyphs & Life' : '星軌文與生活', en: 'Glyphs and Life', glyph: 'GLYPHS AND LIFE', href: 'glyphs/' },
+    { key: 'earth', num: '06', title: isEn ? 'Earth Chapter' : '地球篇', en: 'Earth Chapter', glyph: 'EARTH CHAPTER', href: 'earth/' }
   ];
 
   const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -73,6 +76,10 @@
       })
       .join('');
 
+    const langSwitch = isEn
+      ? `<a class="lang-switch" href="${zhHref}" data-no-transition="1" aria-label="切換至中文版">中</a>`
+      : `<a class="lang-switch" href="${enHref}" data-no-transition="1" aria-label="Switch to English">EN</a>`;
+
     el.className = 'site-header';
     el.innerHTML = `
       <div class="header-inner">
@@ -82,6 +89,7 @@
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟目錄">MENU</button>
         <nav class="site-nav" id="site-nav" aria-label="主導覽">
           ${navLinks}
+          ${langSwitch}
         </nav>
       </div>
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -126,11 +134,11 @@
     el.className = 'chapter-pager';
     el.innerHTML = `
       <a class="pager-link" href="${root}${prev.href}">
-        <span class="pager-dir">← 上一頁</span>
+        <span class="pager-dir">${isEn ? '← Previous' : '← 上一頁'}</span>
         <span class="pager-title">${prev.title}</span>
       </a>
       <a class="pager-link is-next" href="${root}${next.href}">
-        <span class="pager-dir">下一頁 →</span>
+        <span class="pager-dir">${isEn ? 'Next →' : '下一頁 →'}</span>
         <span class="pager-title">${next.title}</span>
       </a>
     `;
@@ -374,6 +382,7 @@
       if (!link) return;
       if (link.target && link.target !== '_self') return;
       if (link.hasAttribute('download')) return;
+      if (link.dataset.noTransition === '1') return;
 
       const rawHref = link.getAttribute('href');
       if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
@@ -452,6 +461,197 @@
     document.addEventListener('touchstart', prefetch, { passive: true, capture: true });
   }
 
+  /* ---------- 滑鼠懸停中文詞彙 → 轉換星軌文（英文） ---------- */
+  const TERM_MAP = {
+    '超距離顯影望遠鏡': 'HOLO TELESCOPE',
+    '月影觀測台': 'MOONSHADOW DECK',
+    '四大族與生態': 'TRIBES AND ECOLOGY',
+    '星軌文與生活': 'GLYPHS AND LIFE',
+    '基準失效帶': 'NULL GRAVITY',
+    '巨樹與核心': 'TREE AND CORE',
+    '島上空間': 'ISLAND SPACES',
+    '島上居民': 'RESIDENTS',
+    '倒吊森林': 'INVERTED WOOD',
+    '大樹溫室': 'TREE DOME',
+    '永續循環': 'ECO CYCLE',
+    '核心動力': 'CORE DRIVE',
+    '類月外殼': 'LUNAR SHELL',
+    '光合廣場': 'LIGHT PLAZA',
+    '烈日通道': 'SOLAR WALK',
+    '全息投影': 'HOLOGRAM',
+    '距離地震': 'DRIFT QUAKE',
+    '戈茲之心': 'GAZU HEART',
+    '月球軌道': 'LUNAR ORBIT',
+    '藍色水滴': 'BLUE DROP',
+    '旋轉木馬': 'CAROUSEL',
+    '齒輪餅乾': 'GEAR COOKIE',
+    '發條小貓': 'CLOCKWORK CAT',
+    '戈茲島': 'GAZULAND',
+    '戈茲樹': 'GAZU TREE',
+    '戈茲草': 'GAZU GRASS',
+    '地球篇': 'EARTH CHAPTER',
+    '星軌文': 'ORBITAL SCRIPT',
+    '顯影艙': 'PROJECTION BAY',
+    '顯像儀': 'IMAGER',
+    '植物族': 'PLANT TRIBE',
+    '動物族': 'ANIMAL TRIBE',
+    '機械族': 'MECH TRIBE',
+    '元素族': 'ELEMENT TRIBE',
+    '泰迪熊': 'TEDDY BEAR',
+    '冰淇淋': 'ICE CREAM',
+    '留聲機': 'GRAMOPHONE',
+    '八音盒': 'MUSIC BOX',
+    '橡皮鴨': 'RUBBER DUCK',
+    '醬油膏': 'SOY GLAZE',
+    '拉拉中': 'LALAZON',
+    '直升德': 'COPTERD',
+    '豆腐龍': 'TOFULONG',
+    '冰箱人': 'FRIDGE',
+    '高先生': 'MR TALL',
+    '鳥窩人': 'NESTMAN',
+    '尖咻咻': 'PIPPIT',
+    '啞啞呵': 'YAYAHO',
+    '吊面人': 'HANGFACE',
+    '大嘎嘎': 'BIGGAGA',
+    '所力木': 'SOLIMU',
+    '無名氏': 'NOBODY',
+    '昆布鼠': 'KELPMOUSE',
+    '啞拉中': 'MUTELALA',
+    '月影': 'MOONSHADOW',
+    '地球': 'EARTH',
+    '月球': 'MOON',
+    '星軌': 'ORBIT',
+    '阿龍': 'ALONG',
+    '懷德': 'WIDER',
+    '火德': 'FIDER',
+    '青嘎': 'QINGGA',
+    '拉縮': 'LASUO',
+    '沙沙': 'SHASHA',
+    '喔帝': 'ODI',
+    '發哥': 'FAGE',
+    '魯花': 'LUHUA',
+    '蝦米': 'XIAMI',
+    '白比': 'BAIBI',
+    '大大': 'DADA',
+    '豆腐': 'TOFU',
+    '種子': 'SEED',
+    '微光': 'GLIMMER',
+    '宇宙': 'COSMOS',
+    '效率': 'EFFICIENCY',
+    '可愛': 'CUTE',
+    '救贖': 'SALVATION',
+    '自由': 'FREEDOM',
+    '轉盤': 'TURNTABLE',
+    '齒輪': 'GEAR'
+  };
+
+  const TERM_KEYS = Object.keys(TERM_MAP).sort((a, b) => b.length - a.length);
+  const TERM_REGEX = new RegExp(`(${TERM_KEYS.join('|')})`, 'g');
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'OPTION', 'SVG', 'PATH', 'CODE']);
+  let termObserver = null;
+  let isWrappingTerms = false;
+
+  function wrapTermsInContainer(container) {
+    if (!container || isEn || body.classList.contains('is-admin') || isWrappingTerms) return;
+    isWrappingTerms = true;
+    if (termObserver) termObserver.disconnect();
+    try {
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const val = node.nodeValue;
+          if (!val || !TERM_REGEX.test(val)) {
+            TERM_REGEX.lastIndex = 0;
+            return NodeFilter.FILTER_REJECT;
+          }
+          TERM_REGEX.lastIndex = 0;
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (SKIP_TAGS.has(p.tagName)) return NodeFilter.FILTER_REJECT;
+          if (p.closest('.gazu-term, .brand-glyph, .nav-toggle, .lang-switch, [contenteditable="true"], .cms-bar, .cms-panel')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const targets = [];
+      let n;
+      while ((n = walker.nextNode())) targets.push(n);
+
+      targets.forEach((textNode) => {
+        const text = textNode.nodeValue;
+        TERM_REGEX.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let match;
+        while ((match = TERM_REGEX.exec(text)) !== null) {
+          if (match.index > lastIdx) {
+            frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+          }
+          const zh = match[0];
+          const span = document.createElement('span');
+          span.className = 'gazu-term';
+          span.dataset.zh = zh;
+          span.dataset.en = TERM_MAP[zh];
+          span.textContent = zh;
+          frag.appendChild(span);
+          lastIdx = match.index + zh.length;
+        }
+        if (lastIdx < text.length) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+        }
+        if (textNode.parentNode) {
+          textNode.parentNode.replaceChild(frag, textNode);
+        }
+      });
+    } finally {
+      isWrappingTerms = false;
+      if (termObserver && !body.classList.contains('is-admin')) {
+        const mainEl = document.querySelector('.page-main');
+        if (mainEl) termObserver.observe(mainEl, { childList: true, subtree: true });
+      }
+    }
+  }
+
+  function initHoverOrbitalTerms() {
+    if (isEn) return;
+    const hoverCapable = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+    if (!hoverCapable) return;
+
+    const headerEl = document.getElementById('site-header');
+    const mainEl = document.querySelector('.page-main');
+    if (headerEl) wrapTermsInContainer(headerEl.querySelector('.site-nav'));
+    if (mainEl) wrapTermsInContainer(mainEl);
+
+    document.addEventListener('mouseover', (e) => {
+      if (body.classList.contains('is-admin')) return;
+      const el = e.target.closest('.gazu-term');
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+      el.classList.add('is-glyph');
+      scrambleGlyph(el, el.dataset.en, 36, false);
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      const el = e.target.closest('.gazu-term');
+      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+      const prevTimer = activeTimers.get(el);
+      if (prevTimer) {
+        clearInterval(prevTimer);
+        activeTimers.delete(el);
+      }
+      el.classList.remove('is-glyph');
+      el.textContent = el.dataset.zh;
+    });
+
+    if (mainEl && typeof MutationObserver !== 'undefined') {
+      termObserver = new MutationObserver(() => {
+        if (body.classList.contains('is-admin') || isTransitioning) return;
+        wrapTermsInContainer(mainEl);
+      });
+      termObserver.observe(mainEl, { childList: true, subtree: true });
+    }
+  }
+
   applyEnterDirection();
   renderHeader();
   renderPager();
@@ -460,4 +660,5 @@
   setupScrollEffects();
   setupLinkPrefetch();
   setupPageTransitions();
+  initHoverOrbitalTerms();
 })();
