@@ -260,7 +260,7 @@ img {
 .home-title {
   font-family: var(--font-serif);
   font-size: clamp(2.5rem, 6vw, 4.4rem);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.14em;
   margin-bottom: 1.5rem;
@@ -379,7 +379,7 @@ img {
 .masthead-title {
   font-family: var(--font-serif);
   font-size: clamp(2rem, 4.8vw, 3.3rem);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.12em;
   margin-bottom: 1.25rem;
@@ -411,7 +411,7 @@ img {
 .chapter-heading {
   font-family: var(--font-serif);
   font-size: 1.12rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-wrap: balance;
 }
@@ -458,7 +458,7 @@ body:not([data-lang="en"]):not([data-lang="ms"]) .masthead-lead {
 .editorial-subhead {
   font-family: var(--font-serif);
   font-size: 1.06rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--ink);
   margin: 2rem 0 0.75rem;
