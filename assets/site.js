@@ -94,6 +94,15 @@
     const toggle = el.querySelector('.nav-toggle');
     const nav = el.querySelector('.site-nav');
     if (toggle && nav) {
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        body.classList.add('is-resizing');
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          body.classList.remove('is-resizing');
+        }, 160);
+      }, { passive: true });
+
       toggle.addEventListener('click', () => {
         const open = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', String(open));

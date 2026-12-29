@@ -1286,6 +1286,11 @@ body.is-leaving .drift-block {
 }
 
 @media (max-width: 1024px) {
+  body.is-resizing .site-nav,
+  body.is-resizing .site-nav a {
+    transition: none !important;
+  }
+
   .header-inner {
     flex-wrap: wrap;
     align-items: center;
