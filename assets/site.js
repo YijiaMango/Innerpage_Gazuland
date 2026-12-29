@@ -1036,26 +1036,42 @@
 
     function openSentence(sentEl) {
       if (!sentEl || sentEl === activeSent || body.classList.contains('is-admin')) return;
-      if (activeSent) closeSentence(activeSent);
+      const host = sentEl.closest('.gazu-line-host');
+      if (!host) return;
+      if (activeSent) activeSent.classList.remove('is-sent-active');
+      if (activeHost && activeHost !== host) closeHost(activeHost);
 
       activeSent = sentEl;
-      activeHost = sentEl.closest('.gazu-line-host');
+      activeHost = host;
       sentEl.classList.add('is-sent-active');
 
-      let sub = sentEl.querySelector(':scope > .gazu-line-sub');
+      let sub = host.querySelector(':scope > .gazu-line-sub');
       if (!sub) {
         sub = document.createElement('span');
         sub.className = 'gazu-line-sub';
         sub.setAttribute('aria-hidden', 'true');
-        sentEl.appendChild(sub);
+        host.appendChild(sub);
       }
+
+      // 依該短句實際所在行的座標定位在文字正下方，並防止超出右邊界
+      const hostRect = host.getBoundingClientRect();
+      const rects = sentEl.getClientRects();
+      const anchor = rects.length > 0 ? rects[0] : sentEl.getBoundingClientRect();
+      const lineTop = Math.max(0, anchor.bottom - hostRect.top + 1);
+      const lineLeft = Math.max(0, Math.min(anchor.left - hostRect.left, Math.max(0, hostRect.width - 140)));
+      sub.style.top = `${lineTop.toFixed(1)}px`;
+      sub.style.left = `${lineLeft.toFixed(1)}px`;
+      sub.style.maxWidth = `${Math.max(120, hostRect.width - lineLeft).toFixed(1)}px`;
+
+      host.classList.add('is-line-on');
       scrambleSentence(sub, sentEl.dataset.enLine || '');
     }
 
-    function closeSentence(sentEl) {
-      if (!sentEl) return;
-      sentEl.classList.remove('is-sent-active');
-      const sub = sentEl.querySelector(':scope > .gazu-line-sub');
+    function closeHost(host) {
+      if (!host) return;
+      host.classList.remove('is-line-on');
+      host.querySelectorAll('.is-sent-active').forEach((s) => s.classList.remove('is-sent-active'));
+      const sub = host.querySelector(':scope > .gazu-line-sub');
       if (sub) {
         const t = activeTimers.get(sub);
         if (t) {
@@ -1063,18 +1079,13 @@
           activeTimers.delete(sub);
         }
       }
-      if (activeSent === sentEl) {
-        activeSent = null;
+      if (activeHost === host) {
         activeHost = null;
+        activeSent = null;
       }
     }
 
-    function closeHost(host) {
-      if (!host) return;
-      host.querySelectorAll('.is-sent-active').forEach((s) => closeSentence(s));
-    }
-
-    fetch(`${root}data/en-blocks.json?v=3`)
+    fetch(`${root}data/en-blocks.json?v=4`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!json) return;

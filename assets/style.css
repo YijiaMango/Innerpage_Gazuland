@@ -798,9 +798,12 @@ a .gazu-term {
   transform-origin: center center;
 }
 
-/* 中文版短句星軌文注記（像注音一樣直接浮在「該句文字下方」，無底色、零推動版面） */
-.gazu-sent {
+/* 中文版短句星軌文注記（浮動於該句行正下方並自動防溢邊，無底色、零推動版面） */
+.gazu-line-host {
   position: relative;
+}
+
+.gazu-sent {
   cursor: default;
   transition: color 0.25s ease;
 }
@@ -809,30 +812,29 @@ a .gazu-term {
   color: var(--ink);
 }
 
-.gazu-sent > .gazu-line-sub {
+.gazu-line-sub {
   position: absolute;
   left: 0;
-  top: 100%;
-  margin-top: 0.08em;
+  top: 0;
   z-index: 6;
   display: block;
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.56em;
+  font-size: 0.54rem;
   letter-spacing: 0.04em;
-  line-height: 1.15;
+  line-height: 1.1;
   color: var(--accent);
   text-align: left;
   white-space: nowrap;
-  max-width: 92vw;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   opacity: 0;
   transform: translateY(-2px);
   pointer-events: none;
-  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gazu-sent.is-sent-active > .gazu-line-sub {
+.gazu-line-host.is-line-on > .gazu-line-sub {
   opacity: 0.92;
   transform: translateY(0);
 }
