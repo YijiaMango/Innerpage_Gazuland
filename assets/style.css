@@ -108,8 +108,7 @@ img {
   top: 0;
   z-index: 50;
   min-height: 60px;
-  background-color: rgba(246, 244, 239, 0.92);
-  backdrop-filter: blur(10px);
+  background-color: rgba(246, 244, 239, 0.97);
   border-bottom: 1px solid var(--rule);
   transition: background-color 0.25s ease;
 }
@@ -1448,6 +1447,10 @@ body.is-leaving .drift-block {
   body.is-resizing .site-nav,
   body.is-resizing .site-nav a {
     transition: none !important;
+  }
+
+  body.is-entering .page-main > * {
+    animation: none;
   }
 
   .header-inner {
