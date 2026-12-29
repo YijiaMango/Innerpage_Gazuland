@@ -742,6 +742,35 @@
     }
   }
 
+  const measureCanvas = document.createElement('canvas');
+  const measureCtx = measureCanvas.getContext('2d');
+
+  function measureTextWidth(text, fontStyle) {
+    if (!measureCtx) return 0;
+    measureCtx.font = fontStyle;
+    return measureCtx.measureText(text).width;
+  }
+
+  function applyLockedGlyphScale(el, origW, glyphText) {
+    el.classList.add('is-locked');
+    el.style.width = `${origW}px`;
+    const cs = window.getComputedStyle(el);
+    const glyphFont = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const rawGlyphW = measureTextWidth(glyphText, glyphFont) + Math.max(0, glyphText.length - 1) * (parseFloat(cs.letterSpacing) || 0);
+    if (rawGlyphW > 0 && origW > 0) {
+      const ratio = Math.min(1.18, Math.max(0.45, origW / rawGlyphW));
+      el.style.transform = `scaleX(${ratio.toFixed(3)})`;
+    } else {
+      el.style.transform = '';
+    }
+  }
+
+  function clearLockedGlyphScale(el) {
+    el.classList.remove('is-locked');
+    el.style.width = '';
+    el.style.transform = '';
+  }
+
   function activateTerm(el) {
     if (el.dataset.active === '1') return;
     el.dataset.active = '1';
@@ -750,10 +779,15 @@
       clearTimeout(pend);
       termRestoreTimers.delete(el);
     }
+    const inNav = !!el.closest('.site-nav');
+    const origW = !inNav ? el.getBoundingClientRect().width : 0;
     el.classList.add('is-fading');
     const t = setTimeout(() => {
       if (el.dataset.active !== '1') return;
       el.classList.add('is-glyph');
+      if (!inNav && origW > 0) {
+        applyLockedGlyphScale(el, origW, el.dataset.en);
+      }
       el.classList.remove('is-fading');
       scrambleGlyph(el, el.dataset.en, 42, false);
       termRestoreTimers.delete(el);
@@ -778,6 +812,7 @@
     const t = setTimeout(() => {
       if (el.dataset.active === '1') return;
       el.classList.remove('is-glyph');
+      clearLockedGlyphScale(el);
       el.textContent = el.dataset.zh;
       el.classList.remove('is-fading');
       termRestoreTimers.delete(el);

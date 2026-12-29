@@ -765,12 +765,12 @@ img {
   color: var(--ink-faint);
 }
 
-/* 滑鼠懸停詞彙 → 柔和漸變轉換星軌文 */
+/* 滑鼠懸停詞彙 → 鎖定原字寬並柔和漸變轉換星軌文（零抖動） */
 .gazu-term {
   display: inline;
   cursor: default;
   opacity: 1;
-  transition: color 0.36s ease, opacity 0.28s ease, letter-spacing 0.32s ease;
+  transition: color 0.36s ease, opacity 0.28s ease;
 }
 
 a .gazu-term {
@@ -778,14 +778,23 @@ a .gazu-term {
 }
 
 .gazu-term.is-fading {
-  opacity: 0.28;
+  opacity: 0.24;
 }
 
 .gazu-term.is-glyph {
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.88em;
+  font-size: 0.92em;
   letter-spacing: 0.02em;
   color: var(--accent);
+}
+
+.gazu-term.is-locked {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: baseline;
+  text-align: center;
+  line-height: inherit;
+  transform-origin: center center;
 }
 
 .lang-group {
