@@ -827,6 +827,21 @@
           continue;
         }
         const d = distToRect(pointerX, pointerY, rect);
+        const inNav = !!el.closest('.site-nav');
+        if (inNav) {
+          const navLink = el.closest('a');
+          const hit = navLink ? distToRect(pointerX, pointerY, navLink.getBoundingClientRect()) === 0 : d === 0;
+          if (hit) {
+            if (!activeTerms.has(el)) {
+              activeTerms.add(el);
+              activateTerm(el);
+            }
+          } else if (activeTerms.has(el)) {
+            activeTerms.delete(el);
+            deactivateTerm(el);
+          }
+          continue;
+        }
         if (d <= RADIUS) {
           if (!activeTerms.has(el)) {
             activeTerms.add(el);
