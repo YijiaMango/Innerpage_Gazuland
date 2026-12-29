@@ -313,12 +313,19 @@
 
   function applyPlateVisual(boxEl, imageUrl, ratio, tall) {
     boxEl.innerHTML = '';
-    const resolvedRatio = ratio || (tall ? '4/3' : '16/9');
-    boxEl.style.aspectRatio = resolvedRatio;
-    boxEl.classList.toggle('is-tall', resolvedRatio === '4/3');
+    const trimmed = typeof imageUrl === 'string' ? imageUrl.trim() : '';
+    const isIntrinsicCutout = /gazuland-(logo|island)\b/i.test(trimmed) && !ratio;
+    if (isIntrinsicCutout) {
+      boxEl.style.aspectRatio = '';
+      boxEl.classList.remove('is-tall');
+    } else {
+      const resolvedRatio = ratio || (tall ? '4/3' : '16/9');
+      boxEl.style.aspectRatio = resolvedRatio;
+      boxEl.classList.toggle('is-tall', resolvedRatio === '4/3');
+    }
     if (isSafeImageUrl(imageUrl)) {
       const img = document.createElement('img');
-      img.src = imageUrl.trim();
+      img.src = resolveAssetUrl(imageUrl);
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -373,7 +380,7 @@
     const plateEl = document.querySelector('[data-cms="home.plate"]');
     if (plateEl) {
       if (isSafeImageUrl(h.plateImage)) {
-        plateEl.style.backgroundImage = `url("${h.plateImage.trim().replace(/"/g, '%22')}")`;
+        plateEl.style.backgroundImage = `url("${resolveAssetUrl(h.plateImage).replace(/"/g, '%22')}")`;
         plateEl.classList.add('has-image');
       } else {
         plateEl.style.backgroundImage = '';
