@@ -759,6 +759,48 @@ img {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 
+.hero-canvas.is-island {
+  aspect-ratio: auto;
+  background-color: transparent;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  padding: clamp(0.5rem, 2vw, 1.5rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.hero-canvas.is-island .hero-island-img {
+  width: min(100%, 560px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 34px rgba(28, 30, 27, 0.1));
+}
+
+.hero-canvas.is-island .hero-canvas-caption {
+  align-self: flex-end;
+  color: var(--ink-faint);
+  text-shadow: none;
+}
+
+.hero-canvas.is-island.has-image {
+  aspect-ratio: 21 / 9;
+  background-color: var(--paper-alt);
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 1.25rem 1.5rem;
+}
+
+.hero-canvas.is-island.has-image .hero-island-img {
+  display: none;
+}
+
+.hero-canvas.is-island.has-image .hero-canvas-caption {
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
 .media-box {
   overflow: hidden;
 }
