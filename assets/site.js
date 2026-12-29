@@ -7,18 +7,44 @@
   const body = document.body;
   const root = body.dataset.root || './';
   const current = body.dataset.page || 'home';
-  const isEn = body.dataset.lang === 'en';
-  const zhHref = isEn ? (current === 'home' ? '../' : `../../${current}/`) : null;
-  const enHref = !isEn ? (current === 'home' ? 'en/' : `../en/${current}/`) : null;
+  const lang = body.dataset.lang || 'zh';
+  const isEn = lang === 'en';
+  const isMs = lang === 'ms';
+  const isLatin = isEn || isMs;
+
+  function langUrl(targetLang) {
+    const base = lang === 'zh'
+      ? (current === 'home' ? './' : '../')
+      : (current === 'home' ? '../' : '../../');
+    const langDir = targetLang === 'zh' ? '' : `${targetLang}/`;
+    const pageDir = current === 'home' ? '' : `${current}/`;
+    return `${base}${langDir}${pageDir}`;
+  }
+
+  const PAGE_TITLES = {
+    zh: {
+      home: '戈茲島', tree: '巨樹與核心', ecology: '四大族與生態',
+      spaces: '島上空間', residents: '島上居民', glyphs: '星軌文與生活', earth: '地球篇'
+    },
+    en: {
+      home: 'Gazuland', tree: 'Tree & Core', ecology: 'Tribes & Ecology',
+      spaces: 'Island Spaces', residents: 'Residents', glyphs: 'Glyphs & Life', earth: 'Earth Chapter'
+    },
+    ms: {
+      home: 'Gazuland', tree: 'Pohon & Teras', ecology: 'Suku & Ekologi',
+      spaces: 'Ruang Pulau', residents: 'Penduduk', glyphs: 'Glif & Hidup', earth: 'Bab Bumi'
+    }
+  };
+  const T = PAGE_TITLES[lang] || PAGE_TITLES.zh;
 
   const PAGES = [
-    { key: 'home', num: '00', title: isEn ? 'Gazuland' : '戈茲島', en: 'Gazuland', glyph: 'GAZULAND', href: '' },
-    { key: 'tree', num: '01', title: isEn ? 'Tree & Core' : '巨樹與核心', en: 'Tree and Core', glyph: 'TREE AND CORE', href: 'tree/' },
-    { key: 'ecology', num: '02', title: isEn ? 'Tribes & Ecology' : '四大族與生態', en: 'Tribes and Ecology', glyph: 'TRIBES AND ECOLOGY', href: 'ecology/' },
-    { key: 'spaces', num: '03', title: isEn ? 'Island Spaces' : '島上空間', en: 'Island Spaces', glyph: 'ISLAND SPACES', href: 'spaces/' },
-    { key: 'residents', num: '04', title: isEn ? 'Residents' : '島上居民', en: 'Residents', glyph: 'RESIDENTS', href: 'residents/' },
-    { key: 'glyphs', num: '05', title: isEn ? 'Glyphs & Life' : '星軌文與生活', en: 'Glyphs and Life', glyph: 'GLYPHS AND LIFE', href: 'glyphs/' },
-    { key: 'earth', num: '06', title: isEn ? 'Earth Chapter' : '地球篇', en: 'Earth Chapter', glyph: 'EARTH CHAPTER', href: 'earth/' }
+    { key: 'home', num: '00', title: T.home, en: 'Gazuland', glyph: 'GAZULAND', href: '' },
+    { key: 'tree', num: '01', title: T.tree, en: 'Tree and Core', glyph: 'TREE AND CORE', href: 'tree/' },
+    { key: 'ecology', num: '02', title: T.ecology, en: 'Tribes and Ecology', glyph: 'TRIBES AND ECOLOGY', href: 'ecology/' },
+    { key: 'spaces', num: '03', title: T.spaces, en: 'Island Spaces', glyph: 'ISLAND SPACES', href: 'spaces/' },
+    { key: 'residents', num: '04', title: T.residents, en: 'Residents', glyph: 'RESIDENTS', href: 'residents/' },
+    { key: 'glyphs', num: '05', title: T.glyphs, en: 'Glyphs and Life', glyph: 'GLYPHS AND LIFE', href: 'glyphs/' },
+    { key: 'earth', num: '06', title: T.earth, en: 'Earth Chapter', glyph: 'EARTH CHAPTER', href: 'earth/' }
   ];
 
   const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -76,9 +102,12 @@
       })
       .join('');
 
-    const langSwitch = isEn
-      ? `<a class="lang-switch" href="${zhHref}" data-no-transition="1" aria-label="切換至中文版">中</a>`
-      : `<a class="lang-switch" href="${enHref}" data-no-transition="1" aria-label="Switch to English">EN</a>`;
+    const langSwitch = `
+      <span class="lang-group" aria-label="Language switcher">
+        <a class="lang-switch${lang === 'zh' ? ' is-current' : ''}" href="${langUrl('zh')}" data-no-transition="1" aria-label="中文">中</a>
+        <a class="lang-switch${lang === 'en' ? ' is-current' : ''}" href="${langUrl('en')}" data-no-transition="1" aria-label="English">EN</a>
+        <a class="lang-switch${lang === 'ms' ? ' is-current' : ''}" href="${langUrl('ms')}" data-no-transition="1" aria-label="Bahasa Melayu">BM</a>
+      </span>`;
 
     el.className = 'site-header';
     el.innerHTML = `
@@ -132,13 +161,15 @@
     const next = PAGES[idx + 1] || PAGES[0];
 
     el.className = 'chapter-pager';
+    const prevLabel = isMs ? '← Sebelumnya' : (isEn ? '← Previous' : '← 上一頁');
+    const nextLabel = isMs ? 'Seterusnya →' : (isEn ? 'Next →' : '下一頁 →');
     el.innerHTML = `
       <a class="pager-link" href="${root}${prev.href}">
-        <span class="pager-dir">${isEn ? '← Previous' : '← 上一頁'}</span>
+        <span class="pager-dir">${prevLabel}</span>
         <span class="pager-title">${prev.title}</span>
       </a>
       <a class="pager-link is-next" href="${root}${next.href}">
-        <span class="pager-dir">${isEn ? 'Next →' : '下一頁 →'}</span>
+        <span class="pager-dir">${nextLabel}</span>
         <span class="pager-title">${next.title}</span>
       </a>
     `;
@@ -654,10 +685,10 @@
           const p = node.parentElement;
           if (!p) return NodeFilter.FILTER_REJECT;
           if (SKIP_TAGS.has(p.tagName)) return NodeFilter.FILTER_REJECT;
-          if (p.closest('.gazu-term, .brand-glyph, .nav-toggle, .lang-switch, [contenteditable="true"], .cms-bar, .cms-panel')) {
+          if (p.closest('.gazu-term, .brand-glyph, .nav-toggle, .lang-switch, .lang-group, [contenteditable="true"], .cms-bar, .cms-panel')) {
             return NodeFilter.FILTER_REJECT;
           }
-          if (isEn) {
+          if (isLatin) {
             return /[A-Za-z]{2,}/.test(val) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
           }
           if (!TERM_REGEX.test(val)) {
@@ -677,7 +708,7 @@
 
       targets.forEach((textNode) => {
         const text = textNode.nodeValue;
-        const regex = isEn ? enWordRegex : TERM_REGEX;
+        const regex = isLatin ? enWordRegex : TERM_REGEX;
         regex.lastIndex = 0;
         const frag = document.createDocumentFragment();
         let lastIdx = 0;
@@ -690,7 +721,7 @@
           const span = document.createElement('span');
           span.className = 'gazu-term';
           span.dataset.zh = word;
-          span.dataset.en = isEn ? word.toUpperCase() : TERM_MAP[word];
+          span.dataset.en = isLatin ? word.toUpperCase() : TERM_MAP[word];
           span.textContent = word;
           frag.appendChild(span);
           lastIdx = match.index + word.length;

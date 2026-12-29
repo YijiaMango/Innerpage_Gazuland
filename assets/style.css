@@ -788,14 +788,30 @@ a .gazu-term {
   color: var(--accent);
 }
 
+.lang-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  border-left: 1px solid var(--rule);
+  padding-left: 0.85rem;
+  margin-left: 0.1rem;
+}
+
 .lang-switch {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
   color: var(--ink-faint) !important;
-  border-left: 1px solid var(--rule);
-  padding-left: 0.9rem;
-  margin-left: 0.15rem;
+  padding-bottom: 0;
+}
+
+.lang-switch::after {
+  display: none !important;
+}
+
+.lang-switch.is-current {
+  color: var(--ink) !important;
+  font-weight: 500;
 }
 
 .lang-switch:hover {
@@ -803,10 +819,13 @@ a .gazu-term {
 }
 
 @media (max-width: 1120px) {
-  .lang-switch {
+  .lang-group {
     border-left: none;
     padding-left: 0;
     margin-left: 0;
+    padding-top: 0.9rem;
+    padding-bottom: 0.4rem;
+    gap: 1.25rem;
   }
 }
 
