@@ -800,7 +800,15 @@
     if (el.dataset.active === '1') return;
     el.dataset.active = '1';
     if (el.classList.contains('gazu-ruby')) {
+      let sub = el.querySelector(':scope > .gazu-ruby-sub');
+      if (!sub) {
+        sub = document.createElement('span');
+        sub.className = 'gazu-ruby-sub';
+        sub.setAttribute('aria-hidden', 'true');
+        el.appendChild(sub);
+      }
       el.classList.add('is-ruby-on');
+      scrambleGlyph(sub, el.dataset.en, 38, false);
       return;
     }
     const pend = termRestoreTimers.get(el);
@@ -829,6 +837,14 @@
     el.dataset.active = '0';
     if (el.classList.contains('gazu-ruby')) {
       el.classList.remove('is-ruby-on');
+      const sub = el.querySelector(':scope > .gazu-ruby-sub');
+      if (sub) {
+        const subTimer = activeTimers.get(sub);
+        if (subTimer) {
+          clearInterval(subTimer);
+          activeTimers.delete(sub);
+        }
+      }
       return;
     }
     const pend = termRestoreTimers.get(el);

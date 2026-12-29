@@ -50,7 +50,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-weight: 400;
-  line-height: 2.02;
+  line-height: 2.15;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -797,38 +797,33 @@ a .gazu-term {
   transform-origin: center center;
 }
 
-/* 中文內文：注音／旁標模式（星軌文浮現於行間下方，零位移） */
+/* 中文內文：注音／旁標模式（星軌文浮現於行間下方，零位移＋隨機跳動解碼） */
 .gazu-term.gazu-ruby {
   position: relative;
   display: inline;
   transition: color 0.32s ease;
 }
 
-.gazu-term.gazu-ruby::after {
-  content: attr(data-en);
+.gazu-ruby-sub {
   position: absolute;
   left: 50%;
   top: 100%;
-  margin-top: 0.04em;
+  margin-top: 0.14em;
   transform: translateX(-50%) translateY(-3px);
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.44em;
+  font-size: 0.62em;
   font-weight: 400;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   line-height: 1;
   white-space: nowrap;
   color: var(--accent);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gazu-term.gazu-ruby.is-ruby-on {
-  color: var(--ink);
-}
-
-.gazu-term.gazu-ruby.is-ruby-on::after {
-  opacity: 0.88;
+.gazu-term.gazu-ruby.is-ruby-on .gazu-ruby-sub {
+  opacity: 0.92;
   transform: translateX(-50%) translateY(0);
 }
 
