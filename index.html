@@ -3,213 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>戈茲島 Gazuland｜寄生型星際方舟・網址世界入口</title>
+  <title>戈茲島 Gazuland</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
 </head>
-<body data-root="./" data-page="home" data-layer="L1">
+<body data-root="./" data-page="home">
   <header id="site-header"></header>
 
   <main class="page-main">
-    <div id="broadcast-strip"></div>
-
-    <div class="route-bar">
-      <div class="route-path">NODE: <strong>GAZU://L1-GREENHOUSE/INDEX</strong></div>
-      <div>架構狀態：分頁骨架已上線・內容持續擴建中</div>
-    </div>
-
-    <section class="hero">
-      <div class="hero-glyph gazuland-glyph">GAZULAND</div>
-      <h1>戈茲島：寄生型星際方舟</h1>
-      <p class="hero-lead">
-        因為「想看看」跨過警戒線的少年，墜進仍在運轉的星際生態方舟；走完一圈日常與危險，仍不知道全部答案——卻能種下一顆種子、睡個午覺。
-      </p>
-      <div class="quote-pill">「帶著抽離的清醒，去實踐無可救藥的認真。」</div>
+    <section class="home-hero">
+      <div>
+        <div class="home-eyebrow">World Archive &mdash; Gazuland</div>
+        <h1 class="home-title">戈茲島</h1>
+        <p class="home-lead">
+          一座仍在運轉的島。這裡收錄島上的樹、四族、空間、居民與文字，隨時間慢慢長出全貌。
+        </p>
+      </div>
+      <div class="home-seal gazu-glyph" aria-hidden="true">GAZULAND</div>
     </section>
 
-    <section class="section">
-      <div class="section-head">
-        <h2 class="section-title">主分頁入口（島內運作站點）</h2>
-        <span class="section-note">先以「網址世界」搭起分頁大綱，各頁細部內容將逐一補完</span>
+    <figure class="hero-canvas" aria-label="主視覺保留畫幅">
+      <span class="hero-canvas-caption">Gazuland / Visual Plate 00</span>
+      <span class="hero-canvas-caption">主視覺預留</span>
+    </figure>
+
+    <section class="index-section" aria-label="章節目錄">
+      <div class="index-header">
+        <span class="index-label">Contents</span>
+        <span class="num">01 &mdash; 05</span>
       </div>
 
-      <div class="grid-3">
-        <a class="card portal-card" href="layers/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/layers/</span>
-              <span class="badge badge-frame">基礎框架</span>
-            </div>
-            <div class="portal-title">空間剖面｜四層洋蔥與方舟結構</div>
-            <p class="portal-desc">大樹溫室、永續循環、核心動力與類月外殼的層際結構，以及距離地震、戈茲之心與稀缺制度。</p>
-            <ul class="portal-items">
-              <li>四層剖面圖</li>
-              <li>距離地震</li>
-              <li>Deck Field</li>
-              <li>制度與稀缺</li>
-            </ul>
-          </div>
-          <div class="portal-foot">
-            <span>L4 → L1 空間系統</span>
-            <span class="portal-arrow">進入站點 →</span>
-          </div>
-        </a>
+      <ol class="index-list">
+        <li class="index-row">
+          <a class="index-link" href="tree/">
+            <span class="num">01</span>
+            <span>
+              <span class="index-name">巨樹與核心</span>
+              <span class="index-en">The Tree &amp; Core</span>
+            </span>
+            <span class="index-summary">島嶼的根脈、呼吸與運轉之處。</span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
 
-        <a class="card portal-card" href="residents/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/residents/</span>
-              <span class="badge badge-frame">基礎框架</span>
-            </div>
-            <div class="portal-title">生態與居民｜四大種族與島民名冊</div>
-            <p class="portal-desc">植物、動物、機械、元素四族物質介面，四核原型（Ace）與 22 位駐站居民名冊預留格。</p>
-            <ul class="portal-items">
-              <li>四族物理介面</li>
-              <li>四核 Ace01–04</li>
-              <li>22 駐站 00–21</li>
-              <li>2D／3D 圖鑑預留</li>
-            </ul>
-          </div>
-          <div class="portal-foot">
-            <span>L1 溫室名冊</span>
-            <span class="portal-arrow">進入站點 →</span>
-          </div>
-        </a>
+        <li class="index-row">
+          <a class="index-link" href="ecology/">
+            <span class="num">02</span>
+            <span>
+              <span class="index-name">四大族與生態</span>
+              <span class="index-en">Tribes &amp; Ecology</span>
+            </span>
+            <span class="index-summary">植物、動物、機械與元素在島上的共生樣貌。</span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
 
-        <a class="card portal-card" href="route/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/route/</span>
-              <span class="badge badge-frame">基礎框架</span>
-            </div>
-            <div class="portal-title">公路站點｜EP00–21 與六卷動線</div>
-            <p class="portal-desc">表層以科幻站點與生活處境呈現 22 集動線，主線始終在島；可自行切換檢視底蘊戲牌對照。</p>
-            <ul class="portal-items">
-              <li>六卷弧線</li>
-              <li>22 站點總表</li>
-              <li>底蘊切換開關</li>
-              <li>單集預留頁</li>
-            </ul>
-          </div>
-          <div class="portal-foot">
-            <span>L3 核心紀錄</span>
-            <span class="portal-arrow">進入站點 →</span>
-          </div>
-        </a>
+        <li class="index-row">
+          <a class="index-link" href="spaces/">
+            <span class="num">03</span>
+            <span>
+              <span class="index-name">島上空間</span>
+              <span class="index-en">Island Spaces</span>
+            </span>
+            <span class="index-summary">從地表溫室到深處與外緣的地形層次。</span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
 
-        <a class="card portal-card" href="objects/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/objects/</span>
-              <span class="badge badge-draft">待填內容</span>
-            </div>
-            <div class="portal-title">遺留物登錄｜物件狀態與隨身背包</div>
-            <p class="portal-desc">追蹤可摸的物件如何進出整趟旅程：黃碎片褪灰、缺角石、只記不拿的黑電池，直到載重線全卸。</p>
-            <ul class="portal-items">
-              <li>物件狀態機</li>
-              <li>黃碎片→灰碎片</li>
-              <li>載重線概念</li>
-            </ul>
-          </div>
-          <div class="portal-foot">
-            <span>L2 循環清單</span>
-            <span class="portal-arrow">進入站點 →</span>
-          </div>
-        </a>
+        <li class="index-row">
+          <a class="index-link" href="residents/">
+            <span class="num">04</span>
+            <span>
+              <span class="index-name">島上居民</span>
+              <span class="index-en">Residents</span>
+            </span>
+            <span class="index-summary">生活在各處角落與站點的面孔。</span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
 
-        <a class="card portal-card" href="glyphs/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/glyphs/</span>
-              <span class="badge badge-live">互動運作中</span>
-            </div>
-            <div class="portal-title">文明語言｜星軌文與種族轉譯</div>
-            <p class="portal-desc">退化 CAM 控制符的 36 字形對照與即時轉寫器，支援四族不同工藝材質視覺切換。</p>
-            <ul class="portal-items">
-              <li>即時星軌轉寫器</li>
-              <li>四族材質預覽</li>
-              <li>36 字形矩陣</li>
-            </ul>
-          </div>
-          <div class="portal-foot">
-            <span>L4 星軌介面</span>
-            <span class="portal-arrow">進入站點 →</span>
-          </div>
-        </a>
-
-        <a class="card portal-card" href="glossary/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/glossary/</span>
-              <span class="badge badge-frame">基礎框架</span>
-            </div>
-            <div class="portal-title">生活辭典｜居民用語與系統備註</div>
-            <p class="portal-desc">區分島民生活口語與工程備註，校準戈茲島專名與設定邊界，避免世界觀語意漂移。</p>
-            <ul class="portal-items">
-              <li>專名對照表</li>
-              <li>生活名 vs 系統名</li>
-              <li>常見誤讀提醒</li>
-            </ul>
-          </div>
-          <div class="portal-foot">
-            <span>L3 閱覽室</span>
-            <span class="portal-arrow">進入站點 →</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2 class="section-title">延伸與邊界節點（網址世界伏筆）</h2>
-        <span class="section-note">獨立於主線運作的檔案層、視覺庫與協定外暗區</span>
-      </div>
-
-      <div class="grid-3">
-        <a class="card portal-card" href="gallery/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/gallery/</span>
-              <span class="badge badge-draft">待填內容</span>
-            </div>
-            <div class="portal-title">視覺與聲景｜色票、分鏡與檔案</div>
-            <p class="portal-desc">收錄四層色票規範、關鍵站光影聲景筆記，以及未來公開的分鏡格位與概念美術。</p>
-          </div>
-          <div class="portal-foot">
-            <span>美術聲景庫</span>
-            <span class="portal-arrow">進入節點 →</span>
-          </div>
-        </a>
-
-        <a class="card portal-card" href="beyond/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/beyond/</span>
-              <span class="badge badge-sealed">獨立封存</span>
-            </div>
-            <div class="portal-title">島外雜訊｜番外封存區</div>
-            <p class="portal-desc">主線始終不離島；所有島外視角與番外材料（如《月影下的藍色拾荒者》）獨立封存於此。</p>
-          </div>
-          <div class="portal-foot">
-            <span>殼外訊號</span>
-            <span class="portal-arrow">進入節點 →</span>
-          </div>
-        </a>
-
-        <a class="card portal-card" href="unregistered/">
-          <div>
-            <div class="portal-top">
-              <span class="portal-url">/unregistered/</span>
-              <span class="badge badge-draft">協定外</span>
-            </div>
-            <div class="portal-title">未登錄暗區｜無編號紀錄</div>
-            <p class="portal-desc">無名氏所在的監控死角與未知原則留白頁；全站找不到路徑（404）時也會掉進這裡。</p>
-          </div>
-          <div class="portal-foot">
-            <span>DARK / 404</span>
-            <span class="portal-arrow">進入節點 →</span>
-          </div>
-        </a>
-      </div>
+        <li class="index-row">
+          <a class="index-link" href="glyphs/">
+            <span class="num">05</span>
+            <span>
+              <span class="index-name">星軌文與生活</span>
+              <span class="index-en">Glyphs &amp; Life</span>
+            </span>
+            <span class="index-summary">留在物件、牆面與日常裡的符號與字形。</span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ol>
     </section>
   </main>
 
