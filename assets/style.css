@@ -88,14 +88,6 @@ img {
   height: auto;
 }
 
-.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  color: var(--ink-faint);
-}
-
 /* =========================================================
    頁首導覽
    ========================================================= */
@@ -241,15 +233,6 @@ img {
   padding: clamp(4.2rem, 10vw, 7.5rem) 0 clamp(3rem, 6vw, 4.5rem);
 }
 
-.home-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  margin-bottom: 1.25rem;
-}
-
 .home-title {
   font-family: var(--font-serif);
   font-size: clamp(2.5rem, 6vw, 4.4rem);
@@ -343,16 +326,6 @@ img {
   transition: color 0.2s ease;
 }
 
-.index-en {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  color: var(--ink-faint);
-  text-transform: uppercase;
-  margin-top: 0.2rem;
-}
-
 .index-summary {
   font-size: 0.92rem;
   color: var(--ink-muted);
@@ -376,21 +349,6 @@ img {
 .page-masthead {
   padding: clamp(3.8rem, 9vw, 6.5rem) 0 clamp(2.5rem, 5vw, 4rem);
   border-bottom: 1px solid var(--ink);
-}
-
-.masthead-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 1.2rem;
-  margin-bottom: 1.25rem;
-}
-
-.masthead-en {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
 }
 
 .masthead-title {
