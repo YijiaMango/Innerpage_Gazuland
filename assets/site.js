@@ -28,13 +28,8 @@
       clearInterval(prevTimer);
       activeTimers.delete(targetEl);
     }
-    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      targetEl.textContent = targetText;
-      return;
-    }
     let step = 0;
-    const leadSteps = 4;
+    const leadSteps = 6;
     const totalSteps = targetText.length + leadSteps;
     const renderFrame = (s) => {
       let out = '';
@@ -59,7 +54,7 @@
         activeTimers.delete(targetEl);
         targetEl.textContent = targetText;
       }
-    }, tickMs || 30);
+    }, tickMs || 45);
     activeTimers.set(targetEl, timer);
   }
 
@@ -94,7 +89,7 @@
 
     const brandEl = el.querySelector('.brand-glyph');
     if (brandEl) {
-      scrambleGlyph(brandEl, brandGlyph, 28, false);
+      scrambleGlyph(brandEl, brandGlyph, 42, false);
     }
 
     const toggle = el.querySelector('.nav-toggle');
@@ -113,7 +108,7 @@
         const open = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? '關閉目錄' : '開啟目錄');
-        scrambleGlyph(toggle, open ? 'CLOSE' : 'MENU', 32, false);
+        scrambleGlyph(toggle, open ? 'CLOSE' : 'MENU', 48, false);
       });
     }
   }
