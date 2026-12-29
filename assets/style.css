@@ -9,7 +9,7 @@
        url('../Gazu-Symbol-%20Regular.ttf?v=4') format('truetype');
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 :root {
@@ -819,9 +819,9 @@ a .gazu-term {
   z-index: 6;
   display: block;
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.54rem;
+  font-size: 0.62rem;
   letter-spacing: 0.04em;
-  line-height: 1.1;
+  line-height: 1.35;
   color: var(--accent);
   text-align: left;
   white-space: nowrap;
