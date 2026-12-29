@@ -905,7 +905,7 @@
         return;
       }
       let frame = 0;
-      const totalFrames = 14;
+      const totalFrames = 8;
       const timer = setInterval(() => {
         frame += 1;
         const settledRatio = frame / totalFrames;
@@ -926,7 +926,7 @@
           activeTimers.delete(targetEl);
           targetEl.textContent = targetText;
         }
-      }, 28);
+      }, 32);
       activeTimers.set(targetEl, timer);
     }
 

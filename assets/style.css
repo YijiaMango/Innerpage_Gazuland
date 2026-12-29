@@ -829,7 +829,7 @@ a .gazu-term {
 }
 
 .gazu-line-sub {
-  display: block;
+  display: none;
   position: static;
   font-family: 'GazuSymbol', var(--font-mono);
   font-size: 0.68rem;
@@ -839,21 +839,15 @@ a .gazu-term {
   text-align: left;
   white-space: normal;
   overflow-wrap: break-word;
-  max-height: 0;
+  margin: 0.18rem 0 0.42rem;
   opacity: 0;
-  overflow: hidden;
-  margin: 0;
   pointer-events: none;
-  transition:
-    max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.28s ease,
-    margin 0.28s ease;
+  transition: opacity 0.18s ease;
 }
 
 .gazu-line-sub.is-open {
-  max-height: 10rem;
+  display: block;
   opacity: 0.92;
-  margin: 0.2rem 0 0.45rem;
 }
 
 .gazu-line-sub.is-centered {
