@@ -1036,11 +1036,12 @@
 
     function openSentence(sentEl) {
       if (!sentEl || sentEl === activeSent || body.classList.contains('is-admin')) return;
-      const host = sentEl.closest('.gazu-line-host');
-      if (!host) return;
-      if (activeHost && activeHost !== host) closeHost(activeHost);
+      document.querySelectorAll('.gazu-line-sub.is-open').forEach((n) => n.classList.remove('is-open'));
+      if (activeHost) closeHost(activeHost);
       if (activeSent) activeSent.classList.remove('is-sent-active');
 
+      const host = sentEl.closest('.gazu-line-host');
+      if (!host) return;
       activeSent = sentEl;
       activeHost = host;
       sentEl.classList.add('is-sent-active');
@@ -1059,7 +1060,7 @@
         sub.classList.remove('is-centered');
         sentEl.after(sub);
       }
-      requestAnimationFrame(() => sub.classList.add('is-open'));
+      sub.classList.add('is-open');
       scrambleSentence(sub, sentEl.dataset.enLine || '');
     }
 
@@ -1134,7 +1135,14 @@
       if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
       if (e.target.closest('a, button, [contenteditable="true"], .site-nav')) return;
       const sent = e.target.closest('.gazu-sent');
-      if (!sent) return;
+      if (!sent) {
+        if (touchTimer) {
+          clearTimeout(touchTimer);
+          touchTimer = null;
+        }
+        if (activeHost) closeHost(activeHost);
+        return;
+      }
       if (touchTimer) clearTimeout(touchTimer);
       openSentence(sent);
       touchTimer = setTimeout(() => {
