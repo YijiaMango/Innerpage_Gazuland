@@ -18,6 +18,51 @@
     { key: 'earth', num: '06', title: '地球篇', en: 'Earth Chapter', glyph: 'EARTH CHAPTER', href: 'earth/' }
   ];
 
+  const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const activeTimers = new WeakMap();
+
+  function scrambleGlyph(targetEl, targetText, tickMs, keepScrambling) {
+    if (!targetEl) return;
+    const prevTimer = activeTimers.get(targetEl);
+    if (prevTimer) {
+      clearInterval(prevTimer);
+      activeTimers.delete(targetEl);
+    }
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      targetEl.textContent = targetText;
+      return;
+    }
+    let step = 0;
+    const leadSteps = 4;
+    const totalSteps = targetText.length + leadSteps;
+    const renderFrame = (s) => {
+      let out = '';
+      for (let i = 0; i < targetText.length; i++) {
+        const ch = targetText[i];
+        if (ch === ' ') {
+          out += ch;
+        } else if (!keepScrambling && s > i + leadSteps) {
+          out += ch;
+        } else {
+          out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+        }
+      }
+      targetEl.textContent = out;
+    };
+    renderFrame(0);
+    const timer = setInterval(() => {
+      step += 1;
+      renderFrame(step);
+      if (!keepScrambling && step >= totalSteps) {
+        clearInterval(timer);
+        activeTimers.delete(targetEl);
+        targetEl.textContent = targetText;
+      }
+    }, tickMs || 30);
+    activeTimers.set(targetEl, timer);
+  }
+
   function renderHeader() {
     const el = document.getElementById('site-header');
     if (!el) return;
@@ -47,48 +92,9 @@
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     `;
 
-    const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const activeTimers = new WeakMap();
-
-    function scrambleGlyph(targetEl, targetText, tickMs) {
-      if (!targetEl) return;
-      const prevTimer = activeTimers.get(targetEl);
-      if (prevTimer) {
-        clearInterval(prevTimer);
-        activeTimers.delete(targetEl);
-      }
-      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduceMotion) {
-        targetEl.textContent = targetText;
-        return;
-      }
-      let step = 0;
-      const leadSteps = 3;
-      const totalSteps = targetText.length + leadSteps;
-      const timer = setInterval(() => {
-        step += 1;
-        let out = '';
-        for (let i = 0; i < targetText.length; i++) {
-          const ch = targetText[i];
-          if (ch === ' ' || step > i + leadSteps) {
-            out += ch;
-          } else {
-            out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-          }
-        }
-        targetEl.textContent = out;
-        if (step >= totalSteps) {
-          clearInterval(timer);
-          activeTimers.delete(targetEl);
-          targetEl.textContent = targetText;
-        }
-      }, tickMs || 32);
-      activeTimers.set(targetEl, timer);
-    }
-
     const brandEl = el.querySelector('.brand-glyph');
     if (brandEl) {
-      requestAnimationFrame(() => scrambleGlyph(brandEl, brandGlyph, 28));
+      scrambleGlyph(brandEl, brandGlyph, 28, false);
     }
 
     const toggle = el.querySelector('.nav-toggle');
@@ -107,7 +113,7 @@
         const open = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? '關閉目錄' : '開啟目錄');
-        scrambleGlyph(toggle, open ? 'CLOSE' : 'MENU', 32);
+        scrambleGlyph(toggle, open ? 'CLOSE' : 'MENU', 32, false);
       });
     }
   }
@@ -263,6 +269,11 @@
   function restoreAfterTransition() {
     isTransitioning = false;
     body.classList.remove('is-leaving');
+    const brandEl = document.querySelector('.brand-glyph');
+    const currentPage = PAGES.find((p) => p.key === current);
+    if (brandEl && currentPage) {
+      scrambleGlyph(brandEl, currentPage.glyph, 28, false);
+    }
     while (splitTextNodes.length > 0) {
       const item = splitTextNodes.pop();
       if (item.wrapper.parentNode === item.parent) {
@@ -307,13 +318,15 @@
     const viewHeight = window.innerHeight || 900;
     const viewWidth = window.innerWidth || 1200;
 
-    /* 1. 收集左上角標題與主內容區全部文字，統一依單一水平方向逐字消散 */
-    const mainEl = document.querySelector('.page-main');
+    /* 1. 左上角星軌文標題改為隨機星軌文跳動切換，不跟著飄散 */
     const brandEl = document.querySelector('.brand-glyph');
-    const allNodes = [
-      ...collectVisibleTextNodes(brandEl),
-      ...collectVisibleTextNodes(mainEl)
-    ];
+    if (brandEl) {
+      scrambleGlyph(brandEl, brandEl.textContent || 'GAZULAND', 28, true);
+    }
+
+    /* 2. 收集主內容區全部文字，統一依單一水平方向逐字消散 */
+    const mainEl = document.querySelector('.page-main');
+    const allNodes = collectVisibleTextNodes(mainEl);
 
     let charBudget = 750;
     allNodes.forEach((node) => {

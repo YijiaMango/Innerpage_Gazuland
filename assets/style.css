@@ -177,7 +177,7 @@ img {
 .site-nav {
   display: flex;
   align-items: baseline;
-  gap: clamp(1.1rem, 2.2vw, 2rem);
+  gap: clamp(0.9rem, 1.55vw, 1.65rem);
 }
 
 .site-nav a {
@@ -1277,7 +1277,7 @@ body.is-leaving .drift-block {
 /* =========================================================
    響應式排版
    ========================================================= */
-@media (min-width: 1025px) {
+@media (min-width: 1121px) {
   .chapter-side {
     position: sticky;
     top: 5.2rem;
@@ -1285,7 +1285,7 @@ body.is-leaving .drift-block {
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
   body.is-resizing .site-nav,
   body.is-resizing .site-nav a {
     transition: none !important;
