@@ -527,6 +527,20 @@ img {
   color: var(--ink-muted);
 }
 
+.tribe-emblem {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  margin-bottom: 0.85rem;
+  opacity: 0.88;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.tribe-item:hover .tribe-emblem {
+  transform: translateY(-2px);
+  opacity: 1;
+}
+
 /* 島上居民清單（極簡編輯細線排版，手繪去背墨線直接落於紙面） */
 .resident-core-art {
   width: 78px;

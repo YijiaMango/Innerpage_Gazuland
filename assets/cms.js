@@ -461,7 +461,10 @@
       tribesHost.innerHTML = '';
       p.tribes.forEach((tribe) => {
         const item = document.createElement('div');
-        item.className = 'editorial-item';
+        item.className = 'editorial-item tribe-item';
+
+        const emblem = buildResidentPortrait(tribe.image, tribe.name, 'tribe-emblem');
+        if (emblem) item.appendChild(emblem);
 
         const h3 = document.createElement('h3');
         bindInlineEditable(h3, tribe.name, (v) => { tribe.name = v; saveDraft(); }, '種族名稱');
@@ -472,6 +475,20 @@
 
         item.appendChild(h3);
         item.appendChild(bodyWrap);
+
+        if (isEditingActive()) {
+          const ctrl = document.createElement('div');
+          ctrl.className = 'cms-section-controls';
+          ctrl.appendChild(makeMiniBtn(tribe.image ? '換圖騰' : '貼圖騰', () => {
+            const next = window.prompt('輸入圖騰路徑或網址（留空隱藏）：', tribe.image || '');
+            if (next === null) return;
+            tribe.image = next.trim();
+            saveDraft();
+            renderCurrentPage();
+          }));
+          item.appendChild(ctrl);
+        }
+
         tribesHost.appendChild(item);
       });
     }
