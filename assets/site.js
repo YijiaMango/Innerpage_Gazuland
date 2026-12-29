@@ -33,7 +33,7 @@
       <div class="header-inner">
         <a class="brand" href="${root}">
           <span class="brand-title">戈茲島</span>
-          <span class="brand-en">Gazuland</span>
+          <span class="brand-glyph">GAZULAND</span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">目錄</button>
         <nav class="site-nav" id="site-nav" aria-label="主導覽">
