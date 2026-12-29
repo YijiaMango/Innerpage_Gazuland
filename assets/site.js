@@ -1101,7 +1101,7 @@
       }
     }
 
-    fetch(`${root}data/en-blocks.json?v=4`)
+    fetch(`${root}data/en-blocks.json?v=5`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!json) return;
