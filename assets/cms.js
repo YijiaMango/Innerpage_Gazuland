@@ -23,9 +23,44 @@
   let publishedData = null;
   let workingData = null;
   let isAdmin = false;
+  let isPreview = false;
   let isDirty = false;
   let isPublishing = false;
   let verifiedLabel = '';
+
+  const PLATE_RATIOS = [
+    { value: '16/9', label: '寬幅 16:9' },
+    { value: '4/3', label: '書頁 4:3' },
+    { value: '1/1', label: '方幅 1:1' },
+    { value: '3/4', label: '直幅 3:4' }
+  ];
+
+  function isEditingActive() {
+    return isAdmin && !isPreview;
+  }
+
+  function countDirtyPages() {
+    if (!workingData || !publishedData) return 0;
+    return Object.keys(workingData).filter(
+      (k) => JSON.stringify(workingData[k]) !== JSON.stringify(publishedData[k])
+    ).length;
+  }
+
+  function countCurrentPageChars() {
+    const source = workingData || publishedData;
+    if (!source || !source[pageKey]) return 0;
+    const parts = [];
+    const node = source[pageKey];
+    if (node.title) parts.push(node.title);
+    if (node.lead) parts.push(node.lead);
+    if (Array.isArray(node.tribes)) {
+      node.tribes.forEach((t) => { parts.push(t.name || '', t.body || ''); });
+    }
+    if (Array.isArray(node.sections)) {
+      node.sections.forEach((s) => { parts.push(s.heading || '', s.body || ''); });
+    }
+    return parts.join('').replace(/\s+/g, '').length;
+  }
 
   /* ---------- 工具函式 ---------- */
   function deepClone(obj) {
@@ -147,7 +182,7 @@
   /* ---------- 建立純文字段落／編輯器 ---------- */
   function renderBodyInto(container, text, onChange) {
     container.innerHTML = '';
-    if (isAdmin) {
+    if (isEditingActive()) {
       const ta = document.createElement('textarea');
       ta.className = 'cms-textarea';
       ta.value = text || '';
@@ -189,7 +224,7 @@
   function bindInlineEditable(el, initialValue, onChange, placeholder) {
     if (!el) return;
     el.textContent = initialValue || '';
-    if (!isAdmin) {
+    if (!isEditingActive()) {
       el.removeAttribute('contenteditable');
       el.classList.remove('cms-editable');
       el.removeAttribute('data-placeholder');
@@ -212,9 +247,11 @@
     };
   }
 
-  function applyPlateVisual(boxEl, imageUrl, tall) {
+  function applyPlateVisual(boxEl, imageUrl, ratio, tall) {
     boxEl.innerHTML = '';
-    boxEl.classList.toggle('is-tall', Boolean(tall));
+    const resolvedRatio = ratio || (tall ? '4/3' : '16/9');
+    boxEl.style.aspectRatio = resolvedRatio;
+    boxEl.classList.toggle('is-tall', resolvedRatio === '4/3');
     if (isSafeImageUrl(imageUrl)) {
       const img = document.createElement('img');
       img.src = imageUrl.trim();
@@ -241,7 +278,7 @@
 
     const leadHost = document.querySelector('[data-cms="home.lead"]');
     if (leadHost) {
-      if (isAdmin) {
+      if (isEditingActive()) {
         renderBodyInto(leadHost, h.lead, (v) => { h.lead = v; saveDraft(); });
       } else {
         leadHost.textContent = h.lead || '';
@@ -261,7 +298,7 @@
       const oldBtn = plateEl.querySelector('.cms-plate-btn');
       if (oldBtn) oldBtn.remove();
 
-      if (isAdmin) {
+      if (isEditingActive()) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'cms-mini-btn cms-plate-btn';
@@ -288,7 +325,7 @@
       Object.keys(h.indexSummaries).forEach((k) => {
         const summaryEl = document.querySelector(`[data-cms="home.summary.${k}"]`);
         if (!summaryEl) return;
-        if (isAdmin) {
+        if (isEditingActive()) {
           summaryEl.onclick = (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -320,7 +357,7 @@
 
     const leadHost = document.querySelector('[data-cms="page.lead"]');
     if (leadHost) {
-      if (isAdmin) {
+      if (isEditingActive()) {
         renderBodyInto(leadHost, p.lead, (v) => { p.lead = v; saveDraft(); });
       } else {
         leadHost.textContent = p.lead || '';
@@ -372,7 +409,7 @@
 
       side.appendChild(heading);
 
-      if (isAdmin) {
+      if (isEditingActive()) {
         const ctrl = document.createElement('div');
         ctrl.className = 'cms-section-controls';
 
@@ -406,6 +443,17 @@
         }));
 
         if (sec.hasPlate) {
+          const curRatio = sec.plateRatio || (sec.plateTall ? '4/3' : '16/9');
+          const ratioMeta = PLATE_RATIOS.find((r) => r.value === curRatio) || PLATE_RATIOS[0];
+          ctrl.appendChild(makeMiniBtn(ratioMeta.label, () => {
+            const curIdx = PLATE_RATIOS.findIndex((r) => r.value === curRatio);
+            const nextRatio = PLATE_RATIOS[(curIdx + 1) % PLATE_RATIOS.length];
+            sec.plateRatio = nextRatio.value;
+            sec.plateTall = nextRatio.value === '4/3';
+            saveDraft();
+            renderCurrentPage();
+          }));
+
           ctrl.appendChild(makeMiniBtn(sec.plateImage ? '換圖' : '貼圖網址', () => {
             const next = window.prompt('輸入圖片網址（留空則恢復純色預留框）：', sec.plateImage || '');
             if (next === null) return;
@@ -438,7 +486,7 @@
 
         const box = document.createElement('div');
         box.className = 'media-box';
-        applyPlateVisual(box, sec.plateImage, sec.plateTall);
+        applyPlateVisual(box, sec.plateImage, sec.plateRatio, sec.plateTall);
 
         const cap = document.createElement('figcaption');
         cap.className = 'media-caption';
@@ -459,7 +507,7 @@
       sectionsHost.appendChild(band);
     });
 
-    if (isAdmin) {
+    if (isEditingActive()) {
       const addWrap = document.createElement('div');
       addWrap.className = 'cms-add-row';
       const addBtn = document.createElement('button');
@@ -517,12 +565,13 @@
       bar.innerHTML = `
         <div class="cms-bar-inner">
           <div class="cms-bar-status">
-            <span class="cms-dot"></span>
+            <span class="cms-dot" id="cms-dot"></span>
             <strong id="cms-user-label">已驗證</strong>
             <span class="cms-status-msg" id="cms-status-msg">點擊頁面文字即可編輯</span>
           </div>
           <div class="cms-bar-actions">
             <button type="button" class="cms-btn is-primary" id="cms-publish-btn">發布到網站</button>
+            <button type="button" class="cms-btn" id="cms-preview-btn">預覽</button>
             <button type="button" class="cms-btn" id="cms-export-btn">匯出</button>
             <button type="button" class="cms-btn" id="cms-reset-btn">還原</button>
             <button type="button" class="cms-btn" id="cms-exit-btn">退出</button>
@@ -533,6 +582,10 @@
       document.body.appendChild(bar);
 
       bar.querySelector('#cms-publish-btn').addEventListener('click', publishToGitHub);
+      bar.querySelector('#cms-preview-btn').addEventListener('click', () => {
+        isPreview = !isPreview;
+        renderCurrentPage();
+      });
       bar.querySelector('#cms-export-btn').addEventListener('click', exportJson);
       bar.querySelector('#cms-reset-btn').addEventListener('click', resetDraft);
       bar.querySelector('#cms-exit-btn').addEventListener('click', exitAdminMode);
@@ -540,21 +593,30 @@
     }
 
     const userEl = bar.querySelector('#cms-user-label');
+    const prevBtn = bar.querySelector('#cms-preview-btn');
     if (userEl) userEl.textContent = verifiedLabel ? `管理員 · ${verifiedLabel}` : '管理員模式';
+    if (prevBtn) prevBtn.textContent = isPreview ? '繼續編輯' : '預覽';
     updateAdminStatus();
   }
 
   function updateAdminStatus(customMsg) {
     const el = document.getElementById('cms-status-msg');
     const pubBtn = document.getElementById('cms-publish-btn');
+    const dot = document.getElementById('cms-dot');
     if (!el) return;
+
+    const chars = countCurrentPageChars();
+    if (dot) dot.classList.toggle('is-dirty', isDirty);
 
     if (customMsg) {
       el.textContent = customMsg;
+    } else if (isPreview) {
+      el.textContent = isDirty ? `預覽草稿中（尚未發布・本頁 ${chars} 字）` : `預覽模式（本頁 ${chars} 字）`;
     } else if (isDirty) {
-      el.textContent = '有未發布的本機草稿（切換分頁也會保留）';
+      const dirtyPages = countDirtyPages();
+      el.textContent = `${dirtyPages} 頁有未發布草稿・本頁 ${chars} 字（Ctrl+S 可發布）`;
     } else {
-      el.textContent = '已與線上版本同步・點擊文字即可編輯';
+      el.textContent = `已同步・本頁 ${chars} 字・點擊文字即可編輯`;
     }
 
     if (pubBtn) {
@@ -584,6 +646,7 @@
 
   function exitAdminMode() {
     isAdmin = false;
+    isPreview = false;
     clearSession();
     renderCurrentPage();
   }
@@ -771,6 +834,11 @@
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
         e.preventDefault();
         requestAdminEntry();
+        return;
+      }
+      if (isAdmin && (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        publishToGitHub();
       }
     });
 

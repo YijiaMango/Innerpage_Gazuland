@@ -724,6 +724,11 @@ body.is-admin {
   border-radius: 50%;
   background-color: #7eb88f;
   flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.cms-dot.is-dirty {
+  background-color: #d9a441;
 }
 
 .cms-status-msg {
