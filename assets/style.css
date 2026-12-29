@@ -799,6 +799,19 @@ body.is-admin {
   border-color: var(--accent);
 }
 
+.cms-link-btn {
+  display: inline-block;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 0.15rem;
+}
+
+.cms-link-btn:hover {
+  opacity: 0.75;
+}
+
 /* =========================================================
    響應式排版
    ========================================================= */

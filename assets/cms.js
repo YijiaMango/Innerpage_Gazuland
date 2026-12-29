@@ -101,7 +101,7 @@
 
   /* ---------- GitHub 帳號與倉庫寫入權限驗證 ---------- */
   async function verifyGitHubToken(token) {
-    const clean = (token || '').trim();
+    const clean = (token || '').trim().replace(/^["']|["']$/g, '');
     if (!clean) {
       throw new Error('請輸入 GitHub Token');
     }
@@ -657,10 +657,13 @@
           必須通過 <code>${REPO_OWNER}/${REPO_NAME}</code> 寫入權限驗證，才會開啟管理員編輯介面。Token 僅儲存在你這台裝置的瀏覽器本機。
         </p>
         <ol class="cms-modal-steps">
-          <li>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens</li>
-          <li>Repository access 僅勾選 <strong>${REPO_NAME}</strong></li>
-          <li>Repository permissions → <strong>Contents</strong> 設為 <strong>Read and write</strong></li>
+          <li>點擊下方「前往 GitHub 產生 Token」並登入你的 GitHub 帳號</li>
+          <li>Repository access 選 <strong>Only select repositories</strong> → 勾選 <strong>${REPO_NAME}</strong></li>
+          <li>Repository permissions → <strong>Contents</strong> 選 <strong>Read and write</strong> → 產生後貼到下方</li>
         </ol>
+        <p style="margin-bottom: 1.1rem;">
+          <a class="cms-link-btn" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">前往 GitHub 產生 Token ↗</a>
+        </p>
         <label class="cms-modal-label" for="cms-token-input">GitHub Personal Access Token</label>
         <input type="password" id="cms-token-input" class="cms-modal-input" placeholder="github_pat_..." autocomplete="off">
         <p id="cms-auth-error" class="cms-modal-error" role="alert"></p>
