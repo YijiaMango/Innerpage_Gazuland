@@ -711,6 +711,49 @@
     }
   }
 
+  function activateTerm(el) {
+    if (el.dataset.active === '1') return;
+    el.dataset.active = '1';
+    const pend = termRestoreTimers.get(el);
+    if (pend) {
+      clearTimeout(pend);
+      termRestoreTimers.delete(el);
+    }
+    el.classList.add('is-fading');
+    const t = setTimeout(() => {
+      if (el.dataset.active !== '1') return;
+      el.classList.add('is-glyph');
+      el.classList.remove('is-fading');
+      scrambleGlyph(el, el.dataset.en, 42, false);
+      termRestoreTimers.delete(el);
+    }, 120);
+    termRestoreTimers.set(el, t);
+  }
+
+  function deactivateTerm(el) {
+    if (el.dataset.active !== '1') return;
+    el.dataset.active = '0';
+    const pend = termRestoreTimers.get(el);
+    if (pend) {
+      clearTimeout(pend);
+      termRestoreTimers.delete(el);
+    }
+    const prevTimer = activeTimers.get(el);
+    if (prevTimer) {
+      clearInterval(prevTimer);
+      activeTimers.delete(el);
+    }
+    el.classList.add('is-fading');
+    const t = setTimeout(() => {
+      if (el.dataset.active === '1') return;
+      el.classList.remove('is-glyph');
+      el.textContent = el.dataset.zh;
+      el.classList.remove('is-fading');
+      termRestoreTimers.delete(el);
+    }, 180);
+    termRestoreTimers.set(el, t);
+  }
+
   function initHoverOrbitalTerms() {
     const hoverCapable = window.matchMedia && window.matchMedia('(hover: hover)').matches;
     if (!hoverCapable) return;
@@ -720,52 +763,73 @@
     if (headerEl) wrapTermsInContainer(headerEl.querySelector('.site-nav'));
     if (mainEl) wrapTermsInContainer(mainEl);
 
-    document.addEventListener('mouseover', (e) => {
-      if (body.classList.contains('is-admin')) return;
-      const el = e.target.closest('.gazu-term');
-      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
-      const pend = termRestoreTimers.get(el);
-      if (pend) {
-        clearTimeout(pend);
-        termRestoreTimers.delete(el);
-      }
-      el.classList.add('is-fading');
-      const t = setTimeout(() => {
-        el.classList.add('is-glyph');
-        el.classList.remove('is-fading');
-        scrambleGlyph(el, el.dataset.en, 42, false);
-        termRestoreTimers.delete(el);
-      }, 140);
-      termRestoreTimers.set(el, t);
-    });
+    const RADIUS = 68;
+    const RELEASE_RADIUS = RADIUS + 18;
+    const activeTerms = new Set();
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let rafPending = false;
+    let cachedTerms = Array.from(document.querySelectorAll('.gazu-term'));
 
-    document.addEventListener('mouseout', (e) => {
-      const el = e.target.closest('.gazu-term');
-      if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
-      const pend = termRestoreTimers.get(el);
-      if (pend) {
-        clearTimeout(pend);
-        termRestoreTimers.delete(el);
+    function refreshCache() {
+      cachedTerms = Array.from(document.querySelectorAll('.gazu-term'));
+    }
+
+    function distToRect(px, py, rect) {
+      const dx = Math.max(rect.left - px, 0, px - rect.right);
+      const dy = Math.max(rect.top - py, 0, py - rect.bottom);
+      return Math.hypot(dx, dy);
+    }
+
+    function checkProximity() {
+      rafPending = false;
+      if (body.classList.contains('is-admin') || isTransitioning) return;
+      for (let i = 0; i < cachedTerms.length; i++) {
+        const el = cachedTerms[i];
+        if (!el.isConnected) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -RELEASE_RADIUS || rect.top > window.innerHeight + RELEASE_RADIUS) {
+          if (activeTerms.has(el)) {
+            activeTerms.delete(el);
+            deactivateTerm(el);
+          }
+          continue;
+        }
+        const d = distToRect(pointerX, pointerY, rect);
+        if (d <= RADIUS) {
+          if (!activeTerms.has(el)) {
+            activeTerms.add(el);
+            activateTerm(el);
+          }
+        } else if (d > RELEASE_RADIUS && activeTerms.has(el)) {
+          activeTerms.delete(el);
+          deactivateTerm(el);
+        }
       }
-      const prevTimer = activeTimers.get(el);
-      if (prevTimer) {
-        clearInterval(prevTimer);
-        activeTimers.delete(el);
+    }
+
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(checkProximity);
       }
-      el.classList.add('is-fading');
-      const t = setTimeout(() => {
-        el.classList.remove('is-glyph');
-        el.textContent = el.dataset.zh;
-        el.classList.remove('is-fading');
-        termRestoreTimers.delete(el);
-      }, 180);
-      termRestoreTimers.set(el, t);
+    }, { passive: true });
+
+    document.documentElement.addEventListener('pointerleave', () => {
+      pointerX = -9999;
+      pointerY = -9999;
+      activeTerms.forEach((el) => deactivateTerm(el));
+      activeTerms.clear();
     });
 
     if (mainEl && typeof MutationObserver !== 'undefined') {
       termObserver = new MutationObserver(() => {
         if (body.classList.contains('is-admin') || isTransitioning) return;
         wrapTermsInContainer(mainEl);
+        refreshCache();
       });
       termObserver.observe(mainEl, { childList: true, subtree: true });
     }
