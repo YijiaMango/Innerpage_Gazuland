@@ -43,6 +43,7 @@
           ${navLinks}
         </nav>
       </div>
+      <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     `;
 
     const toggle = el.querySelector('.nav-toggle');
@@ -334,10 +335,65 @@
     });
   }
 
+  /* ---------- 捲動進度細線、頁首微收斂與懸停預載 ---------- */
+  function setupScrollEffects() {
+    const header = document.getElementById('site-header');
+    const bar = document.getElementById('scroll-progress');
+    if (!header && !bar) return;
+
+    let ticking = false;
+    function update() {
+      ticking = false;
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (header) header.classList.toggle('is-scrolled', y > 24);
+      if (bar) {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docH > 40 ? Math.max(0, Math.min(1, y / docH)) : 0;
+        bar.style.transform = `scaleX(${ratio})`;
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  function setupLinkPrefetch() {
+    const prefetched = new Set();
+    function prefetch(e) {
+      const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+      let url;
+      try {
+        url = new URL(link.href, window.location.href);
+      } catch (_) {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) return;
+      if (prefetched.has(url.href)) return;
+      prefetched.add(url.href);
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = url.href;
+      document.head.appendChild(hint);
+    }
+
+    document.addEventListener('pointerenter', prefetch, true);
+    document.addEventListener('touchstart', prefetch, { passive: true, capture: true });
+  }
+
   applyEnterDirection();
   renderHeader();
   renderPager();
   renderFooter();
   body.classList.add('is-entering');
+  setupScrollEffects();
+  setupLinkPrefetch();
   setupPageTransitions();
 })();
