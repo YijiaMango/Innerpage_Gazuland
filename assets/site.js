@@ -719,7 +719,8 @@
           }
           const word = match[0];
           const span = document.createElement('span');
-          span.className = 'gazu-term';
+          const inNav = !!container.closest('.site-nav');
+          span.className = (!isLatin && !inNav) ? 'gazu-term gazu-ruby' : 'gazu-term';
           span.dataset.zh = word;
           span.dataset.en = isLatin ? word.toUpperCase() : TERM_MAP[word];
           span.textContent = word;
@@ -774,6 +775,10 @@
   function activateTerm(el) {
     if (el.dataset.active === '1') return;
     el.dataset.active = '1';
+    if (el.classList.contains('gazu-ruby')) {
+      el.classList.add('is-ruby-on');
+      return;
+    }
     const pend = termRestoreTimers.get(el);
     if (pend) {
       clearTimeout(pend);
@@ -798,6 +803,10 @@
   function deactivateTerm(el) {
     if (el.dataset.active !== '1') return;
     el.dataset.active = '0';
+    if (el.classList.contains('gazu-ruby')) {
+      el.classList.remove('is-ruby-on');
+      return;
+    }
     const pend = termRestoreTimers.get(el);
     if (pend) {
       clearTimeout(pend);
