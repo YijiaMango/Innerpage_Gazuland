@@ -779,11 +779,11 @@
     const fontPx = parseFloat(cs.fontSize) || 16;
     let units = 0;
     for (let i = 0; i < glyphText.length; i++) {
-      units += glyphText[i] === ' ' ? 0.42 : 0.85;
+      units += glyphText[i] === ' ' ? 0.36 : 0.68;
     }
     const rawGlyphW = units * fontPx;
     if (rawGlyphW > 0 && origW > 0) {
-      const ratio = Math.min(1.18, Math.max(0.45, origW / rawGlyphW));
+      const ratio = Math.min(1.08, Math.max(0.45, origW / rawGlyphW));
       el.style.transform = `scaleX(${ratio.toFixed(3)})`;
     } else {
       el.style.transform = '';

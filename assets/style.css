@@ -50,7 +50,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-weight: 400;
-  line-height: 2.15;
+  line-height: 1.85;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -831,13 +831,14 @@ a .gazu-term {
 /* 等寬置中字槽：消除 GazuSymbol 不同字母寬度造成的跳動抖動 */
 .gazu-slot {
   display: inline-block;
-  width: 0.85em;
+  width: 0.68em;
   text-align: center;
   line-height: 1;
+  vertical-align: baseline;
 }
 
 .gazu-slot.is-space {
-  width: 0.42em;
+  width: 0.36em;
 }
 
 .lang-group {
