@@ -69,11 +69,11 @@
     el.className = 'chapter-pager';
     el.innerHTML = `
       <a class="pager-link" href="${root}${prev.href}">
-        <span class="pager-dir">← ${prev.num}</span>
+        <span class="pager-dir">← 上一頁</span>
         <span class="pager-title">${prev.title}</span>
       </a>
       <a class="pager-link is-next" href="${root}${next.href}">
-        <span class="pager-dir">${next.num} →</span>
+        <span class="pager-dir">下一頁 →</span>
         <span class="pager-title">${next.title}</span>
       </a>
     `;
@@ -86,8 +86,7 @@
     el.className = 'site-footer';
     el.innerHTML = `
       <div class="footer-inner">
-        <span class="footer-mark">GAZULAND</span>
-        <span class="num" data-admin-trigger style="cursor: default; user-select: none;">WORLD ARCHIVE</span>
+        <span class="footer-mark" data-admin-trigger style="cursor: default; user-select: none;">GAZULAND</span>
       </div>
     `;
   }

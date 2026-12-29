@@ -233,12 +233,6 @@
     if (!h) return;
 
     bindInlineEditable(
-      document.querySelector('[data-cms="home.eyebrow"]'),
-      h.eyebrow,
-      (v) => { h.eyebrow = v; saveDraft(); },
-      '副標英文'
-    );
-    bindInlineEditable(
       document.querySelector('[data-cms="home.title"]'),
       h.title,
       (v) => { h.title = v; saveDraft(); },
@@ -284,12 +278,6 @@
     }
 
     bindInlineEditable(
-      document.querySelector('[data-cms="home.plateCode"]'),
-      h.plateCode,
-      (v) => { h.plateCode = v; saveDraft(); },
-      '編號說明'
-    );
-    bindInlineEditable(
       document.querySelector('[data-cms="home.plateCaption"]'),
       h.plateCaption,
       (v) => { h.plateCaption = v; saveDraft(); },
@@ -324,12 +312,6 @@
     if (!p) return;
 
     bindInlineEditable(
-      document.querySelector('[data-cms="page.en"]'),
-      p.en,
-      (v) => { p.en = v; saveDraft(); },
-      'English Subtitle'
-    );
-    bindInlineEditable(
       document.querySelector('[data-cms="page.title"]'),
       p.title,
       (v) => { p.title = v; saveDraft(); },
@@ -359,10 +341,6 @@
         const item = document.createElement('div');
         item.className = 'editorial-item';
 
-        const num = document.createElement('span');
-        num.className = 'num';
-        num.textContent = tribe.num || '';
-
         const h3 = document.createElement('h3');
         bindInlineEditable(h3, tribe.name, (v) => { tribe.name = v; saveDraft(); }, '種族名稱');
 
@@ -370,7 +348,6 @@
         bodyWrap.className = 'tribe-body';
         renderBodyInto(bodyWrap, tribe.body, (v) => { tribe.body = v; saveDraft(); });
 
-        item.appendChild(num);
         item.appendChild(h3);
         item.appendChild(bodyWrap);
         tribesHost.appendChild(item);
@@ -381,7 +358,6 @@
     if (!sectionsHost || !Array.isArray(p.sections)) return;
 
     sectionsHost.innerHTML = '';
-    const baseOffset = pageKey === 'ecology' ? 2 : 1;
 
     p.sections.forEach((sec, idx) => {
       const band = document.createElement('section');
@@ -390,16 +366,10 @@
       const side = document.createElement('div');
       side.className = 'chapter-side';
 
-      const numSpan = document.createElement('span');
-      numSpan.className = 'num';
-      const displayNum = sec.num || `${p.num}.${idx + baseOffset}`;
-      bindInlineEditable(numSpan, displayNum, (v) => { sec.num = v; saveDraft(); }, '編號');
-
       const heading = document.createElement('h2');
       heading.className = 'chapter-heading';
       bindInlineEditable(heading, sec.heading, (v) => { sec.heading = v; saveDraft(); }, '章節標題');
 
-      side.appendChild(numSpan);
       side.appendChild(heading);
 
       if (isAdmin) {
@@ -429,7 +399,7 @@
         ctrl.appendChild(makeMiniBtn(sec.hasPlate ? '隱藏圖框' : '加入圖框', () => {
           sec.hasPlate = !sec.hasPlate;
           if (sec.hasPlate && !sec.plateCaption) {
-            sec.plateCaption = `Plate ${displayNum} — 視覺預留`;
+            sec.plateCaption = '視覺預留';
           }
           saveDraft();
           renderCurrentPage();
@@ -446,7 +416,7 @@
         }
 
         ctrl.appendChild(makeMiniBtn('刪除', () => {
-          if (!window.confirm(`確定刪除章節「${sec.heading || displayNum}」？`)) return;
+          if (!window.confirm(`確定刪除章節「${sec.heading || '未命名'}」？`)) return;
           p.sections.splice(idx, 1);
           saveDraft();
           renderCurrentPage();
@@ -474,7 +444,7 @@
         cap.className = 'media-caption';
         bindInlineEditable(
           cap,
-          sec.plateCaption || `Plate ${displayNum}`,
+          sec.plateCaption || '視覺預留',
           (v) => { sec.plateCaption = v; saveDraft(); },
           '圖片說明'
         );
@@ -497,9 +467,7 @@
       addBtn.className = 'cms-add-btn';
       addBtn.textContent = '+ 新增章節';
       addBtn.addEventListener('click', () => {
-        const nextIdx = p.sections.length + baseOffset;
         p.sections.push({
-          num: `${p.num}.${nextIdx}`,
           heading: '新章節標題',
           body: '在此輸入內文。',
           hasPlate: false,

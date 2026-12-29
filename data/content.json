@@ -1,12 +1,9 @@
 {
   "home": {
-    "eyebrow": "World Archive — Gazuland",
     "title": "戈茲島",
     "lead": "一座仍在運轉的島。這裡收錄島上的樹、四族、空間、居民與文字，隨時間慢慢長出全貌。",
-    "plateCode": "Gazuland / Visual Plate 00",
     "plateCaption": "主視覺預留",
     "plateImage": "",
-    "indexLabel": "Contents",
     "indexSummaries": {
       "tree": "島嶼的根脈、呼吸與運轉之處。",
       "ecology": "植物、動物、機械與元素在島上的共生樣貌。",
@@ -16,21 +13,17 @@
     }
   },
   "tree": {
-    "num": "01",
-    "en": "Tree and Core",
     "title": "巨樹與核心",
     "lead": "支撐整座島呼吸與運轉的根系與中心。",
     "sections": [
       {
-        "num": "01.1",
         "heading": "巨樹",
         "body": "內容建構中。",
         "hasPlate": true,
-        "plateCaption": "Plate 01.1 — 巨樹視覺預留",
+        "plateCaption": "巨樹視覺預留",
         "plateImage": ""
       },
       {
-        "num": "01.2",
         "heading": "核心與循環",
         "body": "內容建構中。",
         "hasPlate": false,
@@ -38,7 +31,6 @@
         "plateImage": ""
       },
       {
-        "num": "01.3",
         "heading": "尺度與現象",
         "body": "內容建構中。",
         "hasPlate": false,
@@ -48,44 +40,37 @@
     ]
   },
   "ecology": {
-    "num": "02",
-    "en": "Tribes and Ecology",
     "title": "四大族與生態",
     "lead": "四種生命樣態在島上各司其職，構成日常的平衡與循環。",
     "tribesHeading": "四大種族",
     "tribes": [
-      { "num": "I", "name": "植物族", "body": "內容建構中。" },
-      { "num": "II", "name": "動物族", "body": "內容建構中。" },
-      { "num": "III", "name": "機械族", "body": "內容建構中。" },
-      { "num": "IV", "name": "元素族", "body": "內容建構中。" }
+      { "name": "植物族", "body": "內容建構中。" },
+      { "name": "動物族", "body": "內容建構中。" },
+      { "name": "機械族", "body": "內容建構中。" },
+      { "name": "元素族", "body": "內容建構中。" }
     ],
     "sections": [
       {
-        "num": "02.2",
         "heading": "生態關係",
         "body": "內容建構中。",
         "hasPlate": true,
-        "plateCaption": "Plate 02.2 — 生態關係圖預留",
+        "plateCaption": "生態關係圖預留",
         "plateImage": ""
       }
     ]
   },
   "spaces": {
-    "num": "03",
-    "en": "Island Spaces",
     "title": "島上空間",
     "lead": "由內而外層疊的地形、通道與聚落。",
     "sections": [
       {
-        "num": "03.1",
         "heading": "空間層次",
         "body": "內容建構中。",
         "hasPlate": true,
-        "plateCaption": "Plate 03.1 — 空間剖面與地圖預留",
+        "plateCaption": "空間剖面與地圖預留",
         "plateImage": ""
       },
       {
-        "num": "03.2",
         "heading": "地景與站點",
         "body": "內容建構中。",
         "hasPlate": false,
@@ -95,22 +80,18 @@
     ]
   },
   "residents": {
-    "num": "04",
-    "en": "Residents",
     "title": "島上居民",
     "lead": "在島上行走、工作、停留與相遇的個體。",
     "sections": [
       {
-        "num": "04.1",
         "heading": "主要人物",
         "body": "內容建構中。",
         "hasPlate": true,
         "plateTall": true,
-        "plateCaption": "Plate 04.1 — 角色形象預留",
+        "plateCaption": "角色形象預留",
         "plateImage": ""
       },
       {
-        "num": "04.2",
         "heading": "島民群像",
         "body": "內容建構中。",
         "hasPlate": false,
@@ -120,21 +101,17 @@
     ]
   },
   "glyphs": {
-    "num": "05",
-    "en": "Glyphs and Life",
     "title": "星軌文與生活",
     "lead": "出現在器物、標牌與日常工藝裡的符號與生活痕跡。",
     "sections": [
       {
-        "num": "05.1",
         "heading": "星軌文",
         "body": "內容建構中。",
         "hasPlate": true,
-        "plateCaption": "Plate 05.1 — 字形與符號預留",
+        "plateCaption": "字形與符號預留",
         "plateImage": ""
       },
       {
-        "num": "05.2",
         "heading": "日常與器物",
         "body": "內容建構中。",
         "hasPlate": false,
