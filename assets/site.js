@@ -786,9 +786,6 @@
   }
 
   function initHoverOrbitalTerms() {
-    const hoverCapable = window.matchMedia && window.matchMedia('(hover: hover)').matches;
-    if (!hoverCapable) return;
-
     const headerEl = document.getElementById('site-header');
     const mainEl = document.querySelector('.page-main');
     if (headerEl) wrapTermsInContainer(headerEl.querySelector('.site-nav'));
@@ -797,6 +794,7 @@
     const RADIUS = 68;
     const RELEASE_RADIUS = RADIUS + 18;
     const activeTerms = new Set();
+    const touchTimers = new WeakMap();
     let pointerX = -9999;
     let pointerY = -9999;
     let rafPending = false;
@@ -861,6 +859,29 @@
       if (!rafPending) {
         rafPending = true;
         requestAnimationFrame(checkProximity);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
+      if (e.target.closest('a, button, [contenteditable="true"], .site-nav')) return;
+      const tx = e.clientX;
+      const ty = e.clientY;
+      for (let i = 0; i < cachedTerms.length; i++) {
+        const el = cachedTerms[i];
+        if (!el.isConnected || el.closest('.site-nav')) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -RADIUS || rect.top > window.innerHeight + RADIUS) continue;
+        if (distToRect(tx, ty, rect) <= RADIUS) {
+          activateTerm(el);
+          const oldT = touchTimers.get(el);
+          if (oldT) clearTimeout(oldT);
+          const newT = setTimeout(() => {
+            deactivateTerm(el);
+            touchTimers.delete(el);
+          }, 1800);
+          touchTimers.set(el, newT);
+        }
       }
     }, { passive: true });
 
