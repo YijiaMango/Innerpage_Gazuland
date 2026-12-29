@@ -556,6 +556,94 @@ img {
   color: var(--ink-muted);
 }
 
+/* 島上居民清單（極簡編輯細線排版，非圖卡） */
+.resident-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.resident-head h3 {
+  margin-bottom: 0;
+}
+
+.resident-tribe {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.resident-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.35rem;
+  margin-bottom: 1.4rem;
+}
+
+.filter-link {
+  background: none;
+  border: none;
+  padding: 0 0 0.2rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.filter-link:hover {
+  color: var(--ink);
+}
+
+.filter-link.is-active {
+  color: var(--ink);
+  font-weight: 500;
+  border-bottom-color: var(--accent);
+}
+
+.resident-list {
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.resident-row {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 12.5rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.resident-name-col {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.resident-name {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.resident-desc p {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.resident-add-row {
+  padding: 1rem 0;
+}
+
 /* =========================================================
    章節上下頁導覽與頁尾
    ========================================================= */
@@ -1135,5 +1223,10 @@ body.is-leaving .drift-block {
   .editorial-columns {
     grid-template-columns: 1fr;
     gap: 1.75rem;
+  }
+
+  .resident-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
   }
 }

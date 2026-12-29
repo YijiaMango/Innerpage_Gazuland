@@ -56,6 +56,12 @@
     if (Array.isArray(node.tribes)) {
       node.tribes.forEach((t) => { parts.push(t.name || '', t.body || ''); });
     }
+    if (Array.isArray(node.cores)) {
+      node.cores.forEach((c) => { parts.push(c.name || '', c.tribe || '', c.body || ''); });
+    }
+    if (Array.isArray(node.citizens)) {
+      node.citizens.forEach((c) => { parts.push(c.name || '', c.tribe || '', c.body || ''); });
+    }
     if (Array.isArray(node.sections)) {
       node.sections.forEach((s) => { parts.push(s.heading || '', s.body || ''); });
     }
@@ -449,6 +455,161 @@
         item.appendChild(bodyWrap);
         tribesHost.appendChild(item);
       });
+    }
+
+    /* 島上居民：主要人物（四核）與島民群像（22 位依序） */
+    const coresHost = document.querySelector('[data-cms="residents.cores"]');
+    if (coresHost && Array.isArray(p.cores)) {
+      bindInlineEditable(
+        document.querySelector('[data-cms="residents.coresHeading"]'),
+        p.coresHeading || '主要人物',
+        (v) => { p.coresHeading = v; saveDraft(); },
+        '章節名'
+      );
+
+      coresHost.innerHTML = '';
+      p.cores.forEach((person) => {
+        const item = document.createElement('div');
+        item.className = 'editorial-item';
+
+        const head = document.createElement('div');
+        head.className = 'resident-head';
+
+        const h3 = document.createElement('h3');
+        bindInlineEditable(h3, person.name, (v) => { person.name = v; saveDraft(); }, '角色名稱');
+
+        const tribe = document.createElement('span');
+        tribe.className = 'resident-tribe';
+        bindInlineEditable(tribe, person.tribe, (v) => { person.tribe = v; saveDraft(); }, '種族');
+
+        head.appendChild(h3);
+        head.appendChild(tribe);
+
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'tribe-body';
+        renderBodyInto(bodyWrap, person.body, (v) => { person.body = v; saveDraft(); });
+
+        item.appendChild(head);
+        item.appendChild(bodyWrap);
+        coresHost.appendChild(item);
+      });
+    }
+
+    const citizensHost = document.querySelector('[data-cms="residents.citizens"]');
+    if (citizensHost && Array.isArray(p.citizens)) {
+      bindInlineEditable(
+        document.querySelector('[data-cms="residents.citizensHeading"]'),
+        p.citizensHeading || '島民群像',
+        (v) => { p.citizensHeading = v; saveDraft(); },
+        '章節名'
+      );
+
+      const filterBar = document.querySelector('[data-cms="residents.filter"]');
+      let activeTribe = (citizensHost.dataset.activeTribe || '全部');
+
+      function drawCitizens() {
+        citizensHost.innerHTML = '';
+        p.citizens.forEach((person, idx) => {
+          if (!isEditingActive() && activeTribe !== '全部' && !(person.tribe || '').startsWith(activeTribe)) {
+            return;
+          }
+
+          const row = document.createElement('li');
+          row.className = 'resident-row';
+
+          const nameCol = document.createElement('div');
+          nameCol.className = 'resident-name-col';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'resident-name';
+          bindInlineEditable(nameEl, person.name, (v) => { person.name = v; saveDraft(); }, '角色名');
+
+          const tribeEl = document.createElement('span');
+          tribeEl.className = 'resident-tribe';
+          bindInlineEditable(tribeEl, person.tribe, (v) => { person.tribe = v; saveDraft(); }, '種族');
+
+          nameCol.appendChild(nameEl);
+          nameCol.appendChild(tribeEl);
+
+          const descCol = document.createElement('div');
+          descCol.className = 'resident-desc';
+          renderBodyInto(descCol, person.body, (v) => { person.body = v; saveDraft(); });
+
+          row.appendChild(nameCol);
+          row.appendChild(descCol);
+
+          if (isEditingActive()) {
+            const ctrl = document.createElement('div');
+            ctrl.className = 'cms-section-controls';
+            if (idx > 0) {
+              ctrl.appendChild(makeMiniBtn('上移', () => {
+                const tmp = p.citizens[idx - 1];
+                p.citizens[idx - 1] = p.citizens[idx];
+                p.citizens[idx] = tmp;
+                saveDraft();
+                drawCitizens();
+              }));
+            }
+            if (idx < p.citizens.length - 1) {
+              ctrl.appendChild(makeMiniBtn('下移', () => {
+                const tmp = p.citizens[idx + 1];
+                p.citizens[idx + 1] = p.citizens[idx];
+                p.citizens[idx] = tmp;
+                saveDraft();
+                drawCitizens();
+              }));
+            }
+            ctrl.appendChild(makeMiniBtn('刪除', () => {
+              if (!window.confirm(`確定刪除居民「${person.name || '未命名'}」？`)) return;
+              p.citizens.splice(idx, 1);
+              saveDraft();
+              drawCitizens();
+            }, true));
+            descCol.appendChild(ctrl);
+          }
+
+          citizensHost.appendChild(row);
+        });
+
+        if (isEditingActive()) {
+          const addLi = document.createElement('li');
+          addLi.className = 'resident-add-row';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cms-mini-btn';
+          btn.textContent = '+ 新增居民';
+          btn.addEventListener('click', () => {
+            p.citizens.push({ name: '新居民', tribe: '植物族', body: '內容建構中。' });
+            saveDraft();
+            drawCitizens();
+          });
+          addLi.appendChild(btn);
+          citizensHost.appendChild(addLi);
+        }
+      }
+
+      if (filterBar) {
+        filterBar.innerHTML = '';
+        if (!isEditingActive()) {
+          ['全部', '植物族', '動物族', '機械族', '元素族'].forEach((label) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = label === activeTribe ? 'filter-link is-active' : 'filter-link';
+            btn.textContent = label;
+            btn.addEventListener('click', () => {
+              activeTribe = label;
+              citizensHost.dataset.activeTribe = label;
+              filterBar.querySelectorAll('.filter-link').forEach((b) => {
+                b.classList.toggle('is-active', b.textContent === label);
+              });
+              drawCitizens();
+            });
+            filterBar.appendChild(btn);
+          });
+        }
+      }
+
+      drawCitizens();
     }
 
     const sectionsHost = document.querySelector('[data-cms="page.sections"]');
