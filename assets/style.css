@@ -273,6 +273,7 @@ img {
   color: var(--ink-muted);
   letter-spacing: 0.03em;
   line-break: strict;
+  text-align: justify;
   text-wrap: pretty;
 }
 
@@ -390,6 +391,7 @@ img {
   font-size: 0.98rem;
   color: var(--ink-muted);
   line-break: strict;
+  text-align: justify;
   text-wrap: pretty;
 }
 
@@ -423,6 +425,7 @@ img {
   font-size: 0.96rem;
   line-break: strict;
   overflow-wrap: break-word;
+  text-align: justify;
   text-wrap: pretty;
 }
 
@@ -780,8 +783,8 @@ a .gazu-term {
 
 .gazu-term.is-glyph {
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.96em;
-  letter-spacing: 0.06em;
+  font-size: 0.88em;
+  letter-spacing: 0.02em;
   color: var(--accent);
 }
 
