@@ -837,13 +837,12 @@ a .gazu-term {
   font-family: 'GazuSymbol', var(--font-mono);
   font-size: 0.5rem;
   letter-spacing: 0.04em;
-  line-height: 1.1;
+  line-height: 1.35;
   color: var(--accent);
   text-align: left;
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
+  overflow: visible;
   opacity: 0;
   transform: translateY(-2px);
   pointer-events: none;
