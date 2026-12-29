@@ -179,14 +179,29 @@
     return accountName;
   }
 
-  /* ---------- 建立純文字段落／編輯器 ---------- */
+  /* ---------- 安全行內重點解析（僅支援 **重點**，絕不使用 innerHTML） ---------- */
+  function appendInlineFormatted(parentEl, lineText) {
+    const parts = String(lineText).split(/(\*\*[^*\n]+\*\*)/g);
+    parts.forEach((part) => {
+      if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
+        const strong = document.createElement('strong');
+        strong.className = 'editorial-strong';
+        strong.textContent = part.slice(2, -2);
+        parentEl.appendChild(strong);
+      } else if (part) {
+        parentEl.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  /* ---------- 建立純文字段落／輕排版／編輯器 ---------- */
   function renderBodyInto(container, text, onChange) {
     container.innerHTML = '';
     if (isEditingActive()) {
       const ta = document.createElement('textarea');
       ta.className = 'cms-textarea';
       ta.value = text || '';
-      ta.placeholder = '在此直接輸入內容（按 Enter 可換行或分段）...';
+      ta.placeholder = '在此輸入內文（空行分段，支援 > 引言、### 小標、- 條列、--- 分隔線、**重點**）...';
       ta.rows = 2;
       ta.addEventListener('input', () => {
         autoResizeTextarea(ta);
@@ -211,11 +226,54 @@
     }
 
     blocks.forEach((block) => {
-      const p = document.createElement('p');
       const lines = block.split('\n');
+
+      /* 細分隔線：--- */
+      if (lines.length === 1 && /^-{3,}$/.test(lines[0].trim())) {
+        const hr = document.createElement('hr');
+        hr.className = 'editorial-rule';
+        container.appendChild(hr);
+        return;
+      }
+
+      /* 段落小標：## 或 ### */
+      if (lines.length === 1 && /^#{2,3}\s+/.test(lines[0])) {
+        const h3 = document.createElement('h3');
+        h3.className = 'editorial-subhead';
+        appendInlineFormatted(h3, lines[0].replace(/^#{2,3}\s+/, '').trim());
+        container.appendChild(h3);
+        return;
+      }
+
+      /* 引言塊：每行以 > 開頭 */
+      if (lines.every((l) => /^>\s?/.test(l.trim()))) {
+        const bq = document.createElement('blockquote');
+        bq.className = 'editorial-quote';
+        lines.forEach((l, idx) => {
+          if (idx > 0) bq.appendChild(document.createElement('br'));
+          appendInlineFormatted(bq, l.trim().replace(/^>\s?/, ''));
+        });
+        container.appendChild(bq);
+        return;
+      }
+
+      /* 條列清單：每行以 - 或 ・ 開頭 */
+      if (lines.every((l) => /^(-|・)\s+/.test(l.trim()))) {
+        const ul = document.createElement('ul');
+        ul.className = 'editorial-list';
+        lines.forEach((l) => {
+          const li = document.createElement('li');
+          appendInlineFormatted(li, l.trim().replace(/^(-|・)\s+/, ''));
+          ul.appendChild(li);
+        });
+        container.appendChild(ul);
+        return;
+      }
+
+      const p = document.createElement('p');
       lines.forEach((line, idx) => {
         if (idx > 0) p.appendChild(document.createElement('br'));
-        p.appendChild(document.createTextNode(line));
+        appendInlineFormatted(p, line);
       });
       container.appendChild(p);
     });

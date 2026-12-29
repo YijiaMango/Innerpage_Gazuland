@@ -448,6 +448,67 @@ img {
   margin-top: 1.1rem;
 }
 
+/* 純文字輕排版元素（引言塊、小標、條列、分隔細線、重點） */
+.editorial-strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.editorial-subhead {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin: 2rem 0 0.75rem;
+}
+
+.chapter-body > div > .editorial-subhead:first-child {
+  margin-top: 0;
+}
+
+.editorial-quote {
+  margin: 1.6rem 0;
+  padding: 0.2rem 0 0.2rem 1.25rem;
+  border-left: 2px solid var(--accent);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.editorial-list {
+  list-style: none;
+  margin: 1.2rem 0;
+  padding: 0;
+}
+
+.editorial-list li {
+  position: relative;
+  padding-left: 1.35rem;
+  color: var(--ink-muted);
+  font-size: 0.96rem;
+}
+
+.editorial-list li + li {
+  margin-top: 0.45rem;
+}
+
+.editorial-list li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--ink-faint);
+}
+
+.editorial-rule {
+  border: none;
+  border-top: 1px solid var(--rule);
+  width: 4.5rem;
+  margin: 2rem 0;
+}
+
 /* 靜謐圖片／內容預留幅 */
 .media-frame {
   margin-top: 1.8rem;
@@ -974,6 +1035,27 @@ body.is-leaving .drift-block {
     animation: none !important;
     filter: none !important;
     transform: none !important;
+  }
+}
+
+@media print {
+  .site-header,
+  .chapter-pager,
+  .cms-bar,
+  .cms-modal-backdrop,
+  .cms-section-controls,
+  .cms-add-row,
+  .cms-plate-btn {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .chapter-band {
+    break-inside: avoid;
   }
 }
 
