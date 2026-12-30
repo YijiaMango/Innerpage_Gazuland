@@ -150,6 +150,7 @@ img {
 .brand {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   min-width: 0;
   white-space: nowrap;
 }
@@ -230,6 +231,135 @@ img {
 .site-nav a.is-active::after {
   transform: scaleX(1);
   opacity: 1;
+}
+
+/* 第二層下拉分支選單（桌機懸停／點擊展開；手機展開於目錄內） */
+.nav-group {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.nav-group-btn {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 0 0 0.2rem;
+  white-space: nowrap;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  transition: color 0.2s ease;
+}
+
+.nav-group-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-group:hover .nav-group-btn,
+.nav-group.is-open .nav-group-btn,
+.nav-group-btn.is-active {
+  color: var(--ink);
+}
+
+.nav-group-btn.is-active {
+  font-weight: 500;
+}
+
+.nav-group:hover .nav-group-btn::after,
+.nav-group.is-open .nav-group-btn::after,
+.nav-group-btn.is-active::after {
+  transform: scaleX(1);
+  opacity: 0.6;
+}
+
+.nav-group-btn.is-active::after {
+  opacity: 1;
+}
+
+.nav-caret {
+  font-size: 0.62em;
+  opacity: 0.65;
+  transition: transform 0.2s ease;
+}
+
+.nav-group:hover .nav-caret,
+.nav-group.is-open .nav-caret {
+  transform: rotate(180deg);
+}
+
+.nav-submenu {
+  position: absolute;
+  top: 100%;
+  left: -0.75rem;
+  min-width: 10.5rem;
+  padding: 0.55rem 0;
+  margin-top: 0.65rem;
+  background-color: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 28px rgba(34, 32, 29, 0.07);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 0.2s ease, transform 0.22s ease, visibility 0s linear 0.22s;
+}
+
+.nav-submenu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.75rem;
+  height: 0.75rem;
+}
+
+.nav-group:hover .nav-submenu,
+.nav-group:focus-within .nav-submenu,
+.nav-group.is-open .nav-submenu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 0.2s ease, transform 0.22s ease, visibility 0s linear 0s;
+}
+
+.site-nav .nav-sublink {
+  padding: 0.5rem 1.05rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.site-nav .nav-sublink::after {
+  display: none;
+}
+
+.site-nav .nav-sublink:hover {
+  color: var(--ink);
+  background-color: rgba(34, 32, 29, 0.035);
+}
+
+.site-nav .nav-sublink.is-active {
+  color: var(--accent);
+  font-weight: 500;
 }
 
 /* =========================================================
@@ -1513,7 +1643,7 @@ body.is-leaving .drift-block {
   }
 
   .site-nav.is-open {
-    max-height: 36rem;
+    max-height: 44rem;
     opacity: 1;
     padding-top: 0.5rem;
     margin-top: 0.85rem;
@@ -1529,6 +1659,57 @@ body.is-leaving .drift-block {
       margin-top 0.3s ease,
       border-color 0.24s ease,
       visibility 0s linear 0s;
+  }
+
+  .nav-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav-group-btn {
+    width: 100%;
+    justify-content: space-between;
+    padding: 0.88rem 0;
+    line-height: 1.5;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.88rem;
+  }
+
+  .nav-group-btn::after {
+    display: none;
+  }
+
+  .nav-submenu {
+    position: static;
+    min-width: 0;
+    padding: 0 0 0 1.1rem;
+    margin-top: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    display: none;
+  }
+
+  .nav-submenu::before {
+    display: none;
+  }
+
+  .nav-group.is-open .nav-submenu {
+    display: flex;
+  }
+
+  .site-nav .nav-sublink {
+    padding: 0.72rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .site-nav .nav-sublink:hover {
+    background-color: transparent;
   }
 
   .site-nav a {

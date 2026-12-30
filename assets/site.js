@@ -119,12 +119,35 @@
     const brandGlyph = currentPage ? currentPage.glyph : 'NOT FOUND';
     const brandLabel = currentPage ? `${currentPage.title} ${currentPage.en}` : '戈茲島 Gazuland';
 
-    const navLinks = PAGES
-      .map((p) => {
-        const cls = p.key === current ? ' class="is-active"' : '';
-        return `<a href="${root}${p.href}"${cls}>${p.title}</a>`;
-      })
-      .join('');
+    const NAV_LABELS = {
+      zh: { world: '世界設定', stories: '故事' },
+      en: { world: 'World', stories: 'Stories' },
+      ms: { world: 'Dunia', stories: 'Kisah' }
+    };
+    const NL = NAV_LABELS[lang] || NAV_LABELS.zh;
+    const findPage = (key) => PAGES.find((p) => p.key === key);
+    const linkHtml = (p, extraCls) => {
+      if (!p) return '';
+      const cls = [p.key === current ? 'is-active' : '', extraCls || ''].filter(Boolean).join(' ');
+      return `<a href="${root}${p.href}"${cls ? ` class="${cls}"` : ''}>${p.title}</a>`;
+    };
+    const groupHtml = (label, keys) => {
+      const items = keys.map(findPage).filter(Boolean);
+      const isActiveGroup = items.some((p) => p.key === current);
+      const subLinks = items.map((p) => linkHtml(p, 'nav-sublink')).join('');
+      return `
+        <div class="nav-group${isActiveGroup ? ' is-active-group' : ''}">
+          <button class="nav-group-btn${isActiveGroup ? ' is-active' : ''}" type="button" aria-expanded="false">${label}<span class="nav-caret" aria-hidden="true">▾</span></button>
+          <div class="nav-submenu" role="menu">${subLinks}</div>
+        </div>`;
+    };
+
+    const navLinks = [
+      linkHtml(findPage('home')),
+      groupHtml(NL.world, ['tree', 'ecology', 'spaces', 'glyphs']),
+      linkHtml(findPage('residents')),
+      groupHtml(NL.stories, ['journey', 'earth'])
+    ].join('');
 
     const langSwitch = `
       <span class="lang-group" aria-label="Language switcher">
@@ -170,6 +193,33 @@
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? '關閉目錄' : '開啟目錄');
         scrambleGlyph(toggle, open ? 'CLOSE' : 'MENU', 48, false);
+      });
+
+      const navGroups = Array.from(nav.querySelectorAll('.nav-group'));
+      navGroups.forEach((grp) => {
+        const btn = grp.querySelector('.nav-group-btn');
+        if (!btn) return;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !grp.classList.contains('is-open');
+          navGroups.forEach((other) => {
+            other.classList.remove('is-open');
+            const ob = other.querySelector('.nav-group-btn');
+            if (ob) ob.setAttribute('aria-expanded', 'false');
+          });
+          grp.classList.toggle('is-open', willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nav-group')) {
+          navGroups.forEach((grp) => {
+            grp.classList.remove('is-open');
+            const btn = grp.querySelector('.nav-group-btn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+          });
+        }
       });
     }
   }
