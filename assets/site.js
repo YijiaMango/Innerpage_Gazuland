@@ -149,13 +149,6 @@
       groupHtml(NL.stories, ['journey', 'earth'])
     ].join('');
 
-    const langSwitch = `
-      <span class="lang-group" aria-label="Language switcher">
-        <a class="lang-switch${lang === 'zh' ? ' is-current' : ''}" href="${langUrl('zh')}" data-no-transition="1" aria-label="中文">中</a>
-        <a class="lang-switch${lang === 'en' ? ' is-current' : ''}" href="${langUrl('en')}" data-no-transition="1" aria-label="English">EN</a>
-        <a class="lang-switch${lang === 'ms' ? ' is-current' : ''}" href="${langUrl('ms')}" data-no-transition="1" aria-label="Bahasa Melayu">BM</a>
-      </span>`;
-
     el.className = 'site-header';
     el.innerHTML = `
       <div class="header-inner">
@@ -165,7 +158,6 @@
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="開啟目錄">MENU</button>
         <nav class="site-nav" id="site-nav" aria-label="主導覽">
           ${navLinks}
-          ${langSwitch}
         </nav>
       </div>
       <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -253,13 +245,76 @@
     const el = document.getElementById('site-footer');
     if (!el) return;
 
+    const langSwitch = `
+      <span class="lang-group" aria-label="Language switcher">
+        <a class="lang-switch${lang === 'zh' ? ' is-current' : ''}" href="${langUrl('zh')}" data-set-lang="zh" data-no-transition="1" aria-label="中文">中</a>
+        <a class="lang-switch${lang === 'en' ? ' is-current' : ''}" href="${langUrl('en')}" data-set-lang="en" data-no-transition="1" aria-label="English">EN</a>
+        <a class="lang-switch${lang === 'ms' ? ' is-current' : ''}" href="${langUrl('ms')}" data-set-lang="ms" data-no-transition="1" aria-label="Bahasa Melayu">BM</a>
+      </span>`;
+
     el.className = 'site-footer';
     el.innerHTML = `
       <div class="footer-inner">
-        <span class="footer-mark" data-admin-trigger style="cursor: default; user-select: none;">GAZULAND</span>
+        <div class="footer-left">
+          <span class="footer-mark" data-admin-trigger style="cursor: default; user-select: none;">GAZULAND</span>
+          ${langSwitch}
+        </div>
         <span class="footer-copy">© 2027 YijiaMango, QinHuang</span>
       </div>
     `;
+
+    el.querySelectorAll('.lang-switch[data-set-lang]').forEach((a) => {
+      a.addEventListener('click', () => {
+        try {
+          localStorage.setItem('gazu_lang_manual', a.dataset.setLang);
+        } catch (_) {}
+      });
+    });
+  }
+
+  function autoDetectLanguageByIP() {
+    if (body.classList.contains('is-admin')) return;
+    try {
+      if (window.location.search.includes('admin=1')) return;
+      if (localStorage.getItem('gazu_lang_manual')) return;
+      if (sessionStorage.getItem('gazu_geo_checked') === '1') return;
+      sessionStorage.setItem('gazu_geo_checked', '1');
+    } catch (_) {
+      return;
+    }
+
+    const countryToLang = (cc) => {
+      const code = (cc || '').toUpperCase();
+      if (code === 'TW' || code === 'HK' || code === 'MO' || code === 'CN') return 'zh';
+      if (code === 'MY' || code === 'BN') return 'ms';
+      return 'en';
+    };
+
+    const fallbackLang = () => {
+      const navLang = (navigator.language || '').toLowerCase();
+      if (navLang.startsWith('zh')) return 'zh';
+      if (navLang.startsWith('ms')) return 'ms';
+      return 'en';
+    };
+
+    const applyTarget = (target) => {
+      if (!target || target === lang) return;
+      window.location.replace(langUrl(target));
+    };
+
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+
+    fetch('https://api.country.is/', ctrl ? { signal: ctrl.signal } : {})
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => {
+        if (timer) clearTimeout(timer);
+        applyTarget(countryToLang(data && data.country));
+      })
+      .catch(() => {
+        if (timer) clearTimeout(timer);
+        applyTarget(fallbackLang());
+      });
   }
 
   /* ---------- 頁面切換：依左右順序一致水平飄散 ---------- */
@@ -1245,6 +1300,7 @@
     });
   }
 
+  autoDetectLanguageByIP();
   applyEnterDirection();
   renderHeader();
   renderPager();
