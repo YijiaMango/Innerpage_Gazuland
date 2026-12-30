@@ -52,36 +52,84 @@
   ];
 
   const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const GLYPH_AW = {
+    ' ': 0.2637, '0': 0.4917, '1': 0.3911, '2': 0.502, '3': 0.4785, '4': 0.4644,
+    '5': 0.501, '6': 0.4878, '7': 0.4629, '8': 0.4761, '9': 0.4883,
+    'A': 0.5259, 'B': 0.6499, 'C': 0.6406, 'D': 0.4858, 'E': 0.4688, 'F': 0.4688,
+    'G': 0.6191, 'H': 0.5098, 'I': 0.3374, 'J': 0.4858, 'K': 0.6621, 'L': 0.5171,
+    'M': 0.5103, 'N': 0.3745, 'O': 0.8008, 'P': 0.4604, 'Q': 0.4854, 'R': 0.4639,
+    'S': 0.5073, 'T': 0.5752, 'U': 0.4639, 'V': 0.5181, 'W': 0.7114, 'X': 0.54,
+    'Y': 0.5181, 'Z': 0.6704
+  };
   const activeTimers = new WeakMap();
 
-  function ensureGlyphSlots(targetEl, targetText) {
+  function glyphSlotEm(ch, isDisplay, trackScale) {
+    const up = (ch || '').toUpperCase();
+    const base = GLYPH_AW[up] !== undefined ? GLYPH_AW[up] : 0.51;
+    if (up === ' ') return base * (trackScale || 1);
+    const pad = isDisplay ? 0.045 : 0.02;
+    return (base + pad) * (trackScale || 1);
+  }
+
+  function glyphTextEmWidth(text, isDisplay) {
+    let sum = 0;
+    for (let i = 0; i < text.length; i++) {
+      sum += glyphSlotEm(text[i], isDisplay, 1);
+    }
+    return sum;
+  }
+
+  function pickScrambleChar(targetCh) {
+    const up = (targetCh || '').toUpperCase();
+    const maxW = (GLYPH_AW[up] || 0.51) + 0.06;
+    const pool = [];
+    for (let i = 0; i < SCRAMBLE_CHARS.length; i++) {
+      const c = SCRAMBLE_CHARS[i];
+      if ((GLYPH_AW[c] || 0.51) <= maxW) pool.push(c);
+    }
+    const src = pool.length > 0 ? pool : SCRAMBLE_CHARS;
+    return src[Math.floor(Math.random() * src.length)];
+  }
+
+  function ensureGlyphSlots(targetEl, targetText, trackScale) {
+    const isDisplay = targetEl.classList.contains('brand-glyph') || targetEl.classList.contains('nav-toggle');
     const existing = targetEl.querySelectorAll(':scope > .gazu-slot');
-    if (existing.length === targetText.length) return existing;
+    if (existing.length === targetText.length) {
+      for (let i = 0; i < targetText.length; i++) {
+        const ch = targetText[i];
+        existing[i].className = ch === ' ' ? 'gazu-slot is-space' : 'gazu-slot';
+        existing[i].style.width = `${glyphSlotEm(ch, isDisplay, trackScale).toFixed(4)}em`;
+        if (ch === ' ') existing[i].textContent = '\u00A0';
+      }
+      return existing;
+    }
     targetEl.textContent = '';
     const slots = [];
     for (let i = 0; i < targetText.length; i++) {
+      const ch = targetText[i];
       const sp = document.createElement('span');
-      if (targetText[i] === ' ') {
+      if (ch === ' ') {
         sp.className = 'gazu-slot is-space';
         sp.textContent = '\u00A0';
       } else {
         sp.className = 'gazu-slot';
-        sp.textContent = targetText[i];
+        sp.textContent = ch;
       }
+      sp.style.width = `${glyphSlotEm(ch, isDisplay, trackScale).toFixed(4)}em`;
       targetEl.appendChild(sp);
       slots.push(sp);
     }
     return slots;
   }
 
-  function scrambleGlyph(targetEl, targetText, tickMs, keepScrambling) {
+  function scrambleGlyph(targetEl, targetText, tickMs, keepScrambling, trackScale) {
     if (!targetEl) return;
     const prevTimer = activeTimers.get(targetEl);
     if (prevTimer) {
       clearInterval(prevTimer);
       activeTimers.delete(targetEl);
     }
-    const slots = ensureGlyphSlots(targetEl, targetText);
+    const slots = ensureGlyphSlots(targetEl, targetText, trackScale);
     let step = 0;
     const leadSteps = 6;
     const totalSteps = targetText.length + leadSteps;
@@ -92,7 +140,7 @@
         if (!keepScrambling && s > i + leadSteps) {
           slots[i].textContent = ch;
         } else {
-          slots[i].textContent = SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          slots[i].textContent = pickScrambleChar(ch);
         }
       }
     };
@@ -893,27 +941,58 @@
     return measureCtx.measureText(text).width;
   }
 
-  function applyLockedGlyphScale(el, origW, glyphText) {
-    el.classList.add('is-locked');
-    el.style.width = `${origW}px`;
-    const cs = window.getComputedStyle(el);
-    const fontPx = parseFloat(cs.fontSize) || 16;
-    let units = 0;
-    for (let i = 0; i < glyphText.length; i++) {
-      units += glyphText[i] === ' ' ? 0.36 : 0.68;
+  function reserveTopNavWidths(navEl) {
+    if (!navEl) return;
+    const apply = () => {
+      const topTerms = navEl.querySelectorAll(':scope > a > .gazu-term, :scope > .nav-group > .nav-group-btn > .gazu-term');
+      topTerms.forEach((term) => {
+        if (term.dataset.active === '1') return;
+        term.style.removeProperty('--nav-lock-w');
+        const cs = window.getComputedStyle(term);
+        const fontPx = parseFloat(cs.fontSize) || 15.4;
+        const rawLabelW = term.getBoundingClientRect().width;
+        const glyphW = glyphTextEmWidth(term.dataset.en || '', false) * fontPx;
+        const lockPx = Math.ceil(Math.max(rawLabelW, glyphW));
+        if (lockPx > 0) {
+          term.style.setProperty('--nav-lock-w', `${lockPx}px`);
+        }
+      });
+    };
+    apply();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(apply).catch(() => {});
     }
-    const rawGlyphW = units * fontPx;
-    if (rawGlyphW > 0 && origW > 0) {
-      const ratio = Math.min(1.08, Math.max(0.45, origW / rawGlyphW));
-      el.style.transform = `scaleX(${ratio.toFixed(3)})`;
+  }
+
+  function applyLockedGlyphScale(el, origW, letterSpacingPx, glyphText) {
+    const ls = Math.max(0, letterSpacingPx || 0);
+    const contentW = Math.max(1, origW - ls);
+    el.classList.add('is-locked');
+    el.style.width = `${origW.toFixed(2)}px`;
+    el.style.paddingRight = ls > 0 ? `${ls.toFixed(2)}px` : '';
+    const cs = window.getComputedStyle(el);
+    const fontPx = parseFloat(cs.fontSize) || 17.5;
+    const naturalW = glyphTextEmWidth(glyphText, false) * fontPx;
+    if (naturalW <= 0 || contentW <= 0) {
+      el.style.transform = '';
+      return 1;
+    }
+    const rawRatio = contentW / naturalW;
+    const trackScale = Math.min(1.16, Math.max(0.85, rawRatio));
+    const trackedW = naturalW * trackScale;
+    if (contentW < trackedW - 0.5) {
+      const sx = Math.max(0.74, contentW / trackedW);
+      el.style.transform = `scaleX(${sx.toFixed(3)})`;
     } else {
       el.style.transform = '';
     }
+    return trackScale;
   }
 
   function clearLockedGlyphScale(el) {
     el.classList.remove('is-locked');
     el.style.width = '';
+    el.style.paddingRight = '';
     el.style.transform = '';
   }
 
@@ -929,7 +1008,7 @@
         el.appendChild(sub);
       }
       el.classList.add('is-ruby-on');
-      scrambleGlyph(sub, el.dataset.en, 38, false);
+      scrambleGlyph(sub, el.dataset.en, 38, false, 1);
       return;
     }
     const pend = termRestoreTimers.get(el);
@@ -937,16 +1016,19 @@
       clearTimeout(pend);
       termRestoreTimers.delete(el);
     }
-    const origW = el.getBoundingClientRect().width;
+    const inNav = !!el.closest('.site-nav');
+    const origW = !inNav ? el.getBoundingClientRect().width : 0;
+    const lsPx = !inNav ? (parseFloat(window.getComputedStyle(el).letterSpacing) || 0) : 0;
     el.classList.add('is-fading');
     const t = setTimeout(() => {
       if (el.dataset.active !== '1') return;
       el.classList.add('is-glyph');
-      if (origW > 0) {
-        applyLockedGlyphScale(el, origW, el.dataset.en);
+      let trackScale = 1;
+      if (!inNav && origW > 0) {
+        trackScale = applyLockedGlyphScale(el, origW, lsPx, el.dataset.en);
       }
       el.classList.remove('is-fading');
-      scrambleGlyph(el, el.dataset.en, 42, false);
+      scrambleGlyph(el, el.dataset.en, 42, false, trackScale);
       termRestoreTimers.delete(el);
     }, 120);
     termRestoreTimers.set(el, t);
@@ -991,7 +1073,11 @@
 
   function initChineseSentenceOrbital() {
     const headerEl = document.getElementById('site-header');
-    if (headerEl) wrapTermsInContainer(headerEl.querySelector('.site-nav'));
+    if (headerEl) {
+      const navEl = headerEl.querySelector('.site-nav');
+      wrapTermsInContainer(navEl);
+      reserveTopNavWidths(navEl);
+    }
 
     const mainEl = document.querySelector('.page-main');
     if (!mainEl) return;
@@ -1078,7 +1164,11 @@
     function flashChar(el, prob, widthPx) {
       if (el.dataset.flashing === '1' || Math.random() > prob) return;
       el.dataset.flashing = '1';
-      if (widthPx > 0) el.style.width = `${widthPx}px`;
+      if (widthPx > 0) {
+        const ls = Math.max(0, parseFloat(window.getComputedStyle(el).letterSpacing) || 0);
+        el.style.width = `${widthPx.toFixed(2)}px`;
+        el.style.paddingRight = ls > 0 ? `${ls.toFixed(2)}px` : '';
+      }
       el.classList.add('is-locked', 'is-glyph');
       el.textContent = SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
       let ticks = 0;
@@ -1089,6 +1179,7 @@
           clearInterval(t);
           el.classList.remove('is-locked', 'is-glyph');
           el.style.width = '';
+          el.style.paddingRight = '';
           el.textContent = el.dataset.zh;
           setTimeout(() => { el.dataset.flashing = '0'; }, 360);
         } else {
@@ -1166,7 +1257,11 @@
 
     const headerEl = document.getElementById('site-header');
     const mainEl = document.querySelector('.page-main');
-    if (headerEl) wrapTermsInContainer(headerEl.querySelector('.site-nav'));
+    if (headerEl) {
+      const navEl = headerEl.querySelector('.site-nav');
+      wrapTermsInContainer(navEl);
+      reserveTopNavWidths(navEl);
+    }
     if (mainEl) wrapTermsInContainer(mainEl);
 
     const RADIUS = 68;
