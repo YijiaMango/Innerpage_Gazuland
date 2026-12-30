@@ -931,49 +931,55 @@ a .gazu-term {
   font-family: 'GazuSymbol', var(--font-mono);
   font-size: 0.92em;
   letter-spacing: 0.02em;
-  line-height: 1;
+  line-height: 0;
   color: var(--accent);
 }
 
 .site-nav .gazu-term.is-glyph {
-  display: inline-block;
-  height: 1em;
-  line-height: 1;
-  vertical-align: baseline;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 0.82em;
+  line-height: 0;
+  vertical-align: -0.08em;
   overflow: visible;
 }
 
 .gazu-term.is-locked {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
-  height: 1em;
-  line-height: 1;
-  vertical-align: baseline;
+  height: 0.82em;
+  line-height: 0;
+  vertical-align: -0.08em;
   text-align: center;
   overflow: visible;
   transform-origin: center center;
 }
 
-/* 中文版內文：滑鼠圓圈範圍內隨機閃現星軌文後還原原字（字字對應、零排版抖動） */
+/* 中文版內文：滑鼠圓圈範圍內隨機閃現星軌文後還原原字（字字對應、零排版與行高抖動） */
 .gazu-zh-ch {
   display: inline;
   cursor: default;
 }
 
 .gazu-zh-ch.is-locked {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
-  height: 1em;
-  line-height: 1;
-  vertical-align: baseline;
+  height: 0.82em;
+  line-height: 0;
+  vertical-align: -0.08em;
   text-align: center;
   overflow: visible;
 }
 
 .gazu-zh-ch.is-glyph {
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 0.92em;
-  line-height: 1;
+  font-size: 0.88em;
+  line-height: 0;
   color: var(--accent);
 }
 
@@ -1017,7 +1023,7 @@ a .gazu-term {
   text-align: center;
 }
 
-/* 等寬置中字槽：消除 GazuSymbol 不同字母寬度造成的跳動抖動 */
+/* 等寬置中字槽：消除 GazuSymbol 不同字母寬度與字體高度造成的跳動抖動 */
 .gazu-slot {
   display: inline-block;
   width: 0.68em;
@@ -1026,6 +1032,15 @@ a .gazu-term {
   line-height: 1;
   vertical-align: baseline;
   overflow: visible;
+}
+
+.gazu-term .gazu-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 0.82em;
+  line-height: 0;
+  vertical-align: -0.08em;
 }
 
 .gazu-slot.is-space {
