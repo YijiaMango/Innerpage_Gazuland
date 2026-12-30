@@ -24,15 +24,18 @@
   const PAGE_TITLES = {
     zh: {
       home: '戈茲島', tree: '巨樹與核心', ecology: '四大族與生態',
-      spaces: '島上空間', residents: '島上居民', glyphs: '星軌文與生活', earth: '地球篇'
+      spaces: '島上空間', residents: '島上居民', glyphs: '星軌文與生活',
+      journey: '好奇之旅', earth: '地球篇'
     },
     en: {
       home: 'Gazuland', tree: 'Tree & Core', ecology: 'Tribes & Ecology',
-      spaces: 'Island Spaces', residents: 'Residents', glyphs: 'Glyphs & Life', earth: 'Earth Chapter'
+      spaces: 'Island Spaces', residents: 'Residents', glyphs: 'Glyphs & Life',
+      journey: 'Journey', earth: 'Earth Chapter'
     },
     ms: {
       home: 'Gazuland', tree: 'Pohon & Teras', ecology: 'Suku & Ekologi',
-      spaces: 'Ruang Pulau', residents: 'Penduduk', glyphs: 'Glif & Hidup', earth: 'Bab Bumi'
+      spaces: 'Ruang Pulau', residents: 'Penduduk', glyphs: 'Glif & Hidup',
+      journey: 'Kembara', earth: 'Bab Bumi'
     }
   };
   const T = PAGE_TITLES[lang] || PAGE_TITLES.zh;
@@ -44,7 +47,8 @@
     { key: 'spaces', num: '03', title: T.spaces, en: 'Island Spaces', glyph: 'ISLAND SPACES', href: 'spaces/' },
     { key: 'residents', num: '04', title: T.residents, en: 'Residents', glyph: 'RESIDENTS', href: 'residents/' },
     { key: 'glyphs', num: '05', title: T.glyphs, en: 'Glyphs and Life', glyph: 'GLYPHS AND LIFE', href: 'glyphs/' },
-    { key: 'earth', num: '06', title: T.earth, en: 'Earth Chapter', glyph: 'EARTH CHAPTER', href: 'earth/' }
+    { key: 'journey', num: '06', title: T.journey, en: 'Curious Journey', glyph: 'CURIOUS JOURNEY', href: 'journey/' },
+    { key: 'earth', num: '07', title: T.earth, en: 'Earth Chapter', glyph: 'EARTH CHAPTER', href: 'earth/' }
   ];
 
   const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
