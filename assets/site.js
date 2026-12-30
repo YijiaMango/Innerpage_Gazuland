@@ -574,6 +574,7 @@
     '星軌文與生活': 'GLYPHS AND LIFE',
     '基準失效帶': 'NULL GRAVITY',
     '巨樹與核心': 'TREE AND CORE',
+    '好奇之旅': 'CURIOUS JOURNEY',
     '島上空間': 'ISLAND SPACES',
     '島上居民': 'RESIDENTS',
     '倒吊森林': 'INVERTED WOOD',
@@ -941,13 +942,13 @@
     const mainEl = document.querySelector('.page-main');
     if (!mainEl) return;
 
-    /* 導覽列單一連結直接觸發星軌文 */
+    /* 導覽列單一連結與群組按鈕直接觸發星軌文 */
     let activeNavTerm = null;
     document.addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
-      const navLink = e.target.closest('.site-nav a');
-      if (navLink) {
-        const t = navLink.querySelector('.gazu-term');
+      const navItem = e.target.closest('.site-nav a, .site-nav .nav-group-btn');
+      if (navItem) {
+        const t = navItem.querySelector('.gazu-term');
         if (t && t !== activeNavTerm) {
           if (activeNavTerm) deactivateTerm(activeNavTerm);
           activeNavTerm = t;
@@ -959,8 +960,8 @@
     document.addEventListener('pointerout', (e) => {
       if (e.pointerType !== 'mouse' || !activeNavTerm) return;
       const rel = e.relatedTarget;
-      const navLink = activeNavTerm.closest('a');
-      if (!rel || !navLink || !navLink.contains(rel)) {
+      const navItem = activeNavTerm.closest('a, .nav-group-btn');
+      if (!rel || !navItem || !navItem.contains(rel)) {
         deactivateTerm(activeNavTerm);
         activeNavTerm = null;
       }
@@ -1139,8 +1140,8 @@
         }
         const d = distToRect(pointerX, pointerY, rect);
         if (el.closest('.site-nav')) {
-          const navLink = el.closest('a');
-          const hit = navLink ? distToRect(pointerX, pointerY, navLink.getBoundingClientRect()) === 0 : d === 0;
+          const navItem = el.closest('a, .nav-group-btn');
+          const hit = navItem ? distToRect(pointerX, pointerY, navItem.getBoundingClientRect()) === 0 : d === 0;
           if (hit) {
             if (!activeTerms.has(el)) {
               activeTerms.add(el);
