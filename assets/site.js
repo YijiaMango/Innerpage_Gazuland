@@ -882,13 +882,12 @@
       clearTimeout(pend);
       termRestoreTimers.delete(el);
     }
-    const inNav = !!el.closest('.site-nav');
-    const origW = !inNav ? el.getBoundingClientRect().width : 0;
+    const origW = el.getBoundingClientRect().width;
     el.classList.add('is-fading');
     const t = setTimeout(() => {
       if (el.dataset.active !== '1') return;
       el.classList.add('is-glyph');
-      if (!inNav && origW > 0) {
+      if (origW > 0) {
         applyLockedGlyphScale(el, origW, el.dataset.en);
       }
       el.classList.remove('is-fading');
