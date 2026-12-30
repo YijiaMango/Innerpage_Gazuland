@@ -23,7 +23,7 @@
 
   const PAGE_TITLES = {
     zh: {
-      home: '戈茲島', tree: '巨樹與核心', ecology: '四大族與生態',
+      home: '戈茲', tree: '巨樹與核心', ecology: '四大族與生態',
       spaces: '島上空間', residents: '島上居民', glyphs: '星軌文與生活',
       journey: '好奇之旅', earth: '地球篇'
     },
@@ -671,6 +671,7 @@
 
   /* ---------- 滑鼠懸停中文詞彙 → 轉換星軌文（英文） ---------- */
   const NAV_GLYPH_MAP = {
+    '戈茲': 'GAZU',
     '戈茲島': 'GAZU',
     '巨樹與核心': 'TREE CORE',
     '四大族與生態': 'FOUR TRIBES',
@@ -738,6 +739,7 @@
     '昆布鼠': 'KELPMOUSE',
     '啞拉中': 'MUTELALA',
     '月影': 'MOONSHADOW',
+    '戈茲': 'GAZU',
     '地球': 'EARTH',
     '月球': 'MOON',
     '星軌': 'ORBIT',
