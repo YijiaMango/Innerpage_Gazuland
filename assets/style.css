@@ -948,7 +948,7 @@ a .gazu-term {
   justify-content: center;
   height: 0.82em;
   line-height: 0;
-  vertical-align: -0.08em;
+  vertical-align: 0.04em;
   overflow: visible;
 }
 
@@ -959,7 +959,7 @@ a .gazu-term {
   white-space: nowrap;
   height: 0.82em;
   line-height: 0;
-  vertical-align: -0.08em;
+  vertical-align: 0.04em;
   text-align: center;
   overflow: visible;
   transform-origin: center center;
@@ -978,7 +978,7 @@ a .gazu-term {
   white-space: nowrap;
   height: 0.82em;
   line-height: 0;
-  vertical-align: -0.08em;
+  vertical-align: 0.04em;
   text-align: center;
   overflow: visible;
 }
@@ -1047,7 +1047,7 @@ a .gazu-term {
   justify-content: center;
   height: 0.82em;
   line-height: 0;
-  vertical-align: -0.08em;
+  vertical-align: 0.04em;
 }
 
 .gazu-slot.is-space {
