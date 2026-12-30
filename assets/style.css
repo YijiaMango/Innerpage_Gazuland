@@ -253,7 +253,6 @@ img {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
   transition: color 0.2s ease;
 }
 
@@ -293,6 +292,7 @@ img {
 
 .nav-caret {
   font-size: 0.62em;
+  margin-left: 0.28rem;
   opacity: 0.65;
   transition: transform 0.2s ease;
 }

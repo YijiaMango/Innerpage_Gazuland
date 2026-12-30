@@ -120,9 +120,9 @@
     const brandLabel = currentPage ? `${currentPage.title} ${currentPage.en}` : '戈茲島 Gazuland';
 
     const NAV_LABELS = {
-      zh: { world: '世界設定', stories: '故事' },
-      en: { world: 'World', stories: 'Stories' },
-      ms: { world: 'Dunia', stories: 'Kisah' }
+      zh: { space: '空間', life: '生命', stories: '故事' },
+      en: { space: 'Spaces', life: 'Life', stories: 'Stories' },
+      ms: { space: 'Ruang', life: 'Kehidupan', stories: 'Kisah' }
     };
     const NL = NAV_LABELS[lang] || NAV_LABELS.zh;
     const findPage = (key) => PAGES.find((p) => p.key === key);
@@ -144,8 +144,8 @@
 
     const navLinks = [
       linkHtml(findPage('home')),
-      groupHtml(NL.world, ['tree', 'ecology', 'spaces', 'glyphs']),
-      linkHtml(findPage('residents')),
+      groupHtml(NL.space, ['tree', 'spaces']),
+      groupHtml(NL.life, ['ecology', 'residents', 'glyphs']),
       groupHtml(NL.stories, ['journey', 'earth'])
     ].join('');
 
