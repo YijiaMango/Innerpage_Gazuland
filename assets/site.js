@@ -1065,8 +1065,14 @@
       }
       shimmerChars = Array.from(mainEl.querySelectorAll('.gazu-zh-ch'));
       if (shimmerObserver) {
-        shimmerObserver.observe(mainEl, { childList: true, subtree: true });
+        shimmerObserver.observe(mainEl, { childList: true, subtree: true, characterData: true });
       }
+    }
+
+    function distToRectZh(px, py, r) {
+      const dx = Math.max(r.left - px, 0, px - r.right);
+      const dy = Math.max(r.top - py, 0, py - r.bottom);
+      return Math.hypot(dx, dy);
     }
 
     function flashChar(el, prob, widthPx) {
@@ -1092,31 +1098,33 @@
     }
 
     function triggerShimmerAt(px, py, prob) {
-      if (shimmerChars.length === 0) wrapChineseChars();
+      if (shimmerChars.length === 0 || shimmerChars.some((c) => !c.isConnected)) {
+        wrapChineseChars();
+      }
       const R = 58;
       const hits = [];
       for (let i = 0; i < shimmerChars.length; i++) {
         const el = shimmerChars[i];
         if (!el.isConnected) continue;
         const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
         if (r.bottom < py - R || r.top > py + R || r.right < px - R || r.left > px + R) continue;
-        const cx = (r.left + r.right) / 2;
-        const cy = (r.top + r.bottom) / 2;
-        if (Math.hypot(cx - px, cy - py) <= R) {
-          hits.push([el, r.width]);
+        const d = distToRectZh(px, py, r);
+        if (d <= R) {
+          hits.push([el, r.width, d === 0 ? Math.max(prob, 0.78) : prob]);
         }
       }
       for (let i = 0; i < hits.length; i++) {
-        const [el, w] = hits[i];
-        flashChar(el, prob, w);
+        const [el, w, p] = hits[i];
+        flashChar(el, p, w);
       }
     }
 
     if (typeof MutationObserver !== 'undefined') {
       shimmerObserver = new MutationObserver((mutations) => {
         if (body.classList.contains('is-admin') || isTransitioning) return;
-        const hasNewContent = mutations.some((m) => m.addedNodes && m.addedNodes.length > 0);
-        if (!hasNewContent) return;
+        const hasChange = mutations.some((m) => (m.addedNodes && m.addedNodes.length > 0) || m.type === 'characterData');
+        if (!hasChange) return;
         if (rewrapTimer) clearTimeout(rewrapTimer);
         rewrapTimer = setTimeout(() => {
           rewrapTimer = null;
