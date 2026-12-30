@@ -670,6 +670,17 @@
   }
 
   /* ---------- 滑鼠懸停中文詞彙 → 轉換星軌文（英文） ---------- */
+  const NAV_GLYPH_MAP = {
+    '戈茲島': 'GAZU',
+    '巨樹與核心': 'TREE CORE',
+    '四大族與生態': 'FOUR TRIBES',
+    '島上空間': 'SPACES',
+    '島上居民': 'RESIDENTS',
+    '星軌文與生活': 'GLYPH LIFE',
+    '好奇之旅': 'JOURNEY',
+    '地球篇': 'EARTH'
+  };
+
   const TERM_MAP = {
     '超距離顯影望遠鏡': 'HOLO TELESCOPE',
     '月影觀測台': 'MOONSHADOW DECK',
@@ -910,7 +921,7 @@
             const span = document.createElement('span');
             span.className = (!isLatin && !inNav) ? 'gazu-term gazu-ruby' : 'gazu-term';
             span.dataset.zh = word;
-            span.dataset.en = isLatin ? word.toUpperCase() : TERM_MAP[word];
+            span.dataset.en = isLatin ? word.toUpperCase() : ((inNav && NAV_GLYPH_MAP[word]) || TERM_MAP[word]);
             span.textContent = word;
             frag.appendChild(span);
           }
@@ -948,31 +959,38 @@
       topTerms.forEach((term) => {
         if (term.dataset.active === '1') return;
         term.style.removeProperty('--nav-lock-w');
-        const cs = window.getComputedStyle(term);
-        const fontPx = parseFloat(cs.fontSize) || 15.4;
         const rawLabelW = term.getBoundingClientRect().width;
-        const glyphW = glyphTextEmWidth(term.dataset.en || '', false) * fontPx;
-        const lockPx = Math.ceil(Math.max(rawLabelW, glyphW));
-        if (lockPx > 0) {
-          term.style.setProperty('--nav-lock-w', `${lockPx}px`);
+        if (rawLabelW > 0) {
+          term.style.setProperty('--nav-lock-w', `${Math.ceil(rawLabelW)}px`);
         }
       });
 
       const submenus = navEl.querySelectorAll('.nav-submenu');
       submenus.forEach((menu) => {
-        let maxContentPx = 0;
+        menu.style.removeProperty('--submenu-min-w');
+        const prevVis = menu.style.visibility;
+        const prevDisp = menu.style.display;
+        menu.style.visibility = 'hidden';
+        menu.style.display = 'flex';
+        let maxW = menu.getBoundingClientRect().width;
         menu.querySelectorAll('.nav-sublink').forEach((link) => {
-          const term = link.querySelector('.gazu-term');
           const cs = window.getComputedStyle(link);
           const fontPx = parseFloat(cs.fontSize) || 15;
-          const padX = (parseFloat(cs.paddingLeft) || 18) + (parseFloat(cs.paddingRight) || 18);
-          const labelChars = (link.textContent || '').trim().length;
-          const estLabelPx = labelChars * fontPx * 1.08;
-          const glyphPx = term ? glyphTextEmWidth(term.dataset.en || '', false) * fontPx : 0;
-          maxContentPx = Math.max(maxContentPx, estLabelPx + padX, glyphPx + padX);
+          const padX = (parseFloat(cs.paddingLeft) || 13) + (parseFloat(cs.paddingRight) || 13);
+          let lineEm = 0;
+          link.childNodes.forEach((n) => {
+            if (n.nodeType === 1 && n.classList && n.classList.contains('gazu-term')) {
+              lineEm += glyphTextEmWidth(n.dataset.en || '', false);
+            } else if (n.textContent) {
+              lineEm += n.textContent.length * 0.55;
+            }
+          });
+          maxW = Math.max(maxW, lineEm * fontPx + padX);
         });
-        if (maxContentPx > 0) {
-          menu.style.setProperty('--submenu-min-w', `${Math.ceil(maxContentPx + 8)}px`);
+        menu.style.display = prevDisp;
+        menu.style.visibility = prevVis;
+        if (maxW > 0) {
+          menu.style.setProperty('--submenu-min-w', `${Math.ceil(maxW)}px`);
         }
       });
     };
@@ -1012,6 +1030,7 @@
     el.style.width = '';
     el.style.paddingRight = '';
     el.style.transform = '';
+    el.style.fontSize = '';
   }
 
   function activateTerm(el) {
@@ -1035,14 +1054,25 @@
       termRestoreTimers.delete(el);
     }
     const inNav = !!el.closest('.site-nav');
-    const origW = !inNav ? el.getBoundingClientRect().width : 0;
+    const inTopNavBar = inNav && !el.closest('.nav-submenu') && window.innerWidth > 1120;
+    const origW = (!inNav || inTopNavBar) ? el.getBoundingClientRect().width : 0;
     const lsPx = !inNav ? (parseFloat(window.getComputedStyle(el).letterSpacing) || 0) : 0;
     el.classList.add('is-fading');
     const t = setTimeout(() => {
       if (el.dataset.active !== '1') return;
       el.classList.add('is-glyph');
       let trackScale = 1;
-      if (!inNav && origW > 0) {
+      if (inTopNavBar && origW > 0) {
+        const fontPx = parseFloat(window.getComputedStyle(el).fontSize) || 15.4;
+        const natW = glyphTextEmWidth(el.dataset.en || '', false) * fontPx;
+        if (natW > origW) {
+          trackScale = Math.max(0.86, origW / natW);
+          const trackedW = natW * trackScale;
+          if (trackedW > origW) {
+            el.style.fontSize = `${Math.max(0.78, origW / trackedW).toFixed(3)}em`;
+          }
+        }
+      } else if (!inNav && origW > 0) {
         trackScale = applyLockedGlyphScale(el, origW, lsPx, el.dataset.en);
       }
       el.classList.remove('is-fading');

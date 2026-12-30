@@ -307,9 +307,10 @@ img {
   top: 100%;
   right: 0;
   left: auto;
-  min-width: var(--submenu-min-w, 10.5rem);
-  padding: 0.55rem 0;
-  margin-top: 0.65rem;
+  width: max-content;
+  min-width: var(--submenu-min-w, 0px);
+  padding: 0.34rem 0;
+  margin-top: 0.52rem;
   background-color: var(--paper);
   border: 1px solid var(--rule);
   box-shadow: 0 10px 28px rgba(34, 32, 29, 0.07);
@@ -343,7 +344,7 @@ img {
 }
 
 .site-nav .nav-sublink {
-  padding: 0.5rem 1.05rem;
+  padding: 0.36rem 0.82rem;
   font-size: 0.86rem;
   color: var(--ink-muted);
   white-space: nowrap;
