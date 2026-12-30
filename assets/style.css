@@ -461,8 +461,8 @@ body:not([data-lang="en"]):not([data-lang="ms"]) .masthead-lead {
 
 /* 純文字輕排版元素（引言塊、小標、條列、分隔細線、重點） */
 .editorial-strong {
-  color: var(--ink);
-  font-weight: 500;
+  color: inherit;
+  font-weight: 400;
 }
 
 .editorial-subhead {
