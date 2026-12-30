@@ -305,8 +305,9 @@ img {
 .nav-submenu {
   position: absolute;
   top: 100%;
-  left: -0.75rem;
-  min-width: 14.5rem;
+  right: 0;
+  left: auto;
+  min-width: var(--submenu-min-w, 10.5rem);
   padding: 0.55rem 0;
   margin-top: 0.65rem;
   background-color: var(--paper);

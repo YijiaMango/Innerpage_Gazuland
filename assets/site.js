@@ -957,6 +957,24 @@
           term.style.setProperty('--nav-lock-w', `${lockPx}px`);
         }
       });
+
+      const submenus = navEl.querySelectorAll('.nav-submenu');
+      submenus.forEach((menu) => {
+        let maxContentPx = 0;
+        menu.querySelectorAll('.nav-sublink').forEach((link) => {
+          const term = link.querySelector('.gazu-term');
+          const cs = window.getComputedStyle(link);
+          const fontPx = parseFloat(cs.fontSize) || 15;
+          const padX = (parseFloat(cs.paddingLeft) || 18) + (parseFloat(cs.paddingRight) || 18);
+          const labelChars = (link.textContent || '').trim().length;
+          const estLabelPx = labelChars * fontPx * 1.08;
+          const glyphPx = term ? glyphTextEmWidth(term.dataset.en || '', false) * fontPx : 0;
+          maxContentPx = Math.max(maxContentPx, estLabelPx + padX, glyphPx + padX);
+        });
+        if (maxContentPx > 0) {
+          menu.style.setProperty('--submenu-min-w', `${Math.ceil(maxContentPx + 8)}px`);
+        }
+      });
     };
     apply();
     if (document.fonts && document.fonts.ready) {
