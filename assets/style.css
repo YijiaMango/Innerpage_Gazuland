@@ -942,12 +942,43 @@ button .gazu-term {
     line-height: 1.5;
   }
 
-  .site-nav > a > .gazu-term,
-  .nav-group-btn > .gazu-term {
+  .site-nav > a > .gazu-nav-label,
+  .nav-group-btn > .gazu-nav-label {
     display: inline-block;
     width: var(--nav-lock-w, auto);
     text-align: center;
   }
+}
+
+.gazu-nav-label {
+  display: inline-block;
+  white-space: nowrap;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gazu-nav-label.is-glyph {
+  font-family: 'GazuSymbol', var(--font-mono);
+  font-size: 1em;
+  letter-spacing: 0;
+  line-height: 0;
+  vertical-align: baseline;
+  overflow: visible;
+  color: inherit;
+}
+
+.gazu-nav-label.is-glyph::before {
+  content: '\200B';
+  display: inline;
+  font-family: var(--strut-ff, var(--font-sans));
+  font-size: var(--strut-fs, 1em);
+  font-weight: var(--strut-fw, 400);
+  line-height: var(--strut-lh, normal);
+  letter-spacing: 0;
+}
+
+.gazu-nav-label .gazu-slot {
+  line-height: 0;
 }
 
 .gazu-term.is-fading {

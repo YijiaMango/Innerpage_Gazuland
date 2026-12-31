@@ -172,29 +172,52 @@
       en: { space: 'Spaces', life: 'Life', stories: 'Stories' },
       ms: { space: 'Ruang', life: 'Kehidupan', stories: 'Kisah' }
     };
+    const NAV_GLYPH_TEXT = {
+      zh: {
+        home: 'GAZU', space: 'SPACE', tree: 'TREE CORE', spaces: 'SPACES',
+        life: 'LIFE', ecology: 'FOUR TRIBES', residents: 'RESIDENTS', glyphs: 'GLYPH LIFE',
+        stories: 'STORY', journey: 'JOURNEY', earth: 'EARTH'
+      },
+      en: {
+        home: 'GAZULAND', space: 'SPACES', tree: 'TREE CORE', spaces: 'ISLAND SPACES',
+        life: 'LIFE', ecology: 'TRIBES ECOLOGY', residents: 'RESIDENTS', glyphs: 'GLYPHS LIFE',
+        stories: 'STORIES', journey: 'JOURNEY', earth: 'EARTH CHAPTER'
+      },
+      ms: {
+        home: 'GAZULAND', space: 'RUANG', tree: 'POHON TERAS', spaces: 'RUANG PULAU',
+        life: 'KEHIDUPAN', ecology: 'SUKU EKOLOGI', residents: 'PENDUDUK', glyphs: 'GLIF HIDUP',
+        stories: 'KISAH', journey: 'KEMBARA', earth: 'BAB BUMI'
+      }
+    };
     const NL = NAV_LABELS[lang] || NAV_LABELS.zh;
+    const NG = NAV_GLYPH_TEXT[lang] || NAV_GLYPH_TEXT.zh;
+    const escapeAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const navLabelSpan = (label, glyph) =>
+      `<span class="gazu-nav-label is-glyph" data-mode="glyph" data-label="${escapeAttr(label)}" data-glyph="${escapeAttr(glyph)}">${glyph}</span>`;
     const findPage = (key) => PAGES.find((p) => p.key === key);
     const linkHtml = (p, extraCls) => {
       if (!p) return '';
       const cls = [p.key === current ? 'is-active' : '', extraCls || ''].filter(Boolean).join(' ');
-      return `<a href="${root}${p.href}"${cls ? ` class="${cls}"` : ''}>${p.title}</a>`;
+      const glyph = NG[p.key] || p.glyph;
+      return `<a href="${root}${p.href}"${cls ? ` class="${cls}"` : ''}>${navLabelSpan(p.title, glyph)}</a>`;
     };
-    const groupHtml = (label, keys) => {
+    const groupHtml = (groupKey, label, keys) => {
       const items = keys.map(findPage).filter(Boolean);
       const isActiveGroup = items.some((p) => p.key === current);
       const subLinks = items.map((p) => linkHtml(p, 'nav-sublink')).join('');
+      const glyph = NG[groupKey] || label.toUpperCase();
       return `
         <div class="nav-group${isActiveGroup ? ' is-active-group' : ''}">
-          <button class="nav-group-btn${isActiveGroup ? ' is-active' : ''}" type="button" aria-expanded="false">${label}<span class="nav-caret" aria-hidden="true">▾</span></button>
+          <button class="nav-group-btn${isActiveGroup ? ' is-active' : ''}" type="button" aria-expanded="false">${navLabelSpan(label, glyph)}<span class="nav-caret" aria-hidden="true">▾</span></button>
           <div class="nav-submenu" role="menu">${subLinks}</div>
         </div>`;
     };
 
     const navLinks = [
       linkHtml(findPage('home')),
-      groupHtml(NL.space, ['tree', 'spaces']),
-      groupHtml(NL.life, ['ecology', 'residents', 'glyphs']),
-      groupHtml(NL.stories, ['journey', 'earth'])
+      groupHtml('space', NL.space, ['tree', 'spaces']),
+      groupHtml('life', NL.life, ['ecology', 'residents', 'glyphs']),
+      groupHtml('stories', NL.stories, ['journey', 'earth'])
     ].join('');
 
     el.className = 'site-header';
@@ -1143,155 +1166,236 @@
     termRestoreTimers.set(el, t);
   }
 
-  /* ---------- 導覽列頁籤反向邏輯：預設星軌文，接觸／聚焦才轉為可閱讀文字（鎖定原字寬與行高支柱，零跳動） ---------- */
+  /* ---------- 導覽列頁籤反向邏輯：預設星軌文，接觸／聚焦才解碼為可閱讀文字（支援三語多詞、零跳動、無卡頓） ---------- */
   function initNavOrbitalTabs(navEl) {
     if (!navEl) return;
-    wrapTermsInContainer(navEl);
-    reserveTopNavWidths(navEl);
 
-    const navTerms = Array.from(navEl.querySelectorAll('.gazu-term'));
+    const labels = Array.from(navEl.querySelectorAll('.gazu-nav-label'));
 
-    function computeNavTrackScale(el) {
+    function stopNavTimers(el) {
+      const st = activeTimers.get(el);
+      if (st) {
+        clearInterval(st);
+        activeTimers.delete(el);
+      }
+    }
+
+    function measureLabelMetrics(el) {
+      const host = el.parentElement || el;
+      const cs = window.getComputedStyle(host);
+      const fontPx = parseFloat(cs.fontSize) || 14.5;
+      const lsPx = parseFloat(cs.letterSpacing) || 0;
+
+      // 用隱藏暫存元素量測「可讀文字」在目前真實字體下的精確寬度
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;white-space:nowrap;pointer-events:none;';
+      probe.style.fontFamily = cs.fontFamily;
+      probe.style.fontSize = cs.fontSize;
+      probe.style.fontWeight = cs.fontWeight;
+      probe.style.letterSpacing = cs.letterSpacing;
+      probe.textContent = el.dataset.label || '';
+      document.body.appendChild(probe);
+      const rawLabelW = probe.getBoundingClientRect().width;
+      document.body.removeChild(probe);
+
+      // 儲存行高支柱，確保星軌文與可讀文字盒高完全一致
+      el.style.setProperty('--strut-ff', cs.fontFamily);
+      el.style.setProperty('--strut-fs', cs.fontSize);
+      el.style.setProperty('--strut-fw', cs.fontWeight);
+      el.style.setProperty('--strut-lh', cs.lineHeight);
+
+      const glyphText = el.dataset.glyph || '';
+      const natGlyphW = glyphTextEmWidth(glyphText, false) * fontPx;
+      return { fontPx, lsPx, rawLabelW, natGlyphW };
+    }
+
+    function computeNavGlyphFit(el, lockPx, fontPx) {
       const inTopBar = !el.closest('.nav-submenu') && window.innerWidth > 1120;
-      if (!inTopBar) return { trackScale: 1, fontSize: '' };
-      const lockPx = parseFloat(el.style.getPropertyValue('--nav-lock-w')) || el.getBoundingClientRect().width;
-      const fontPx = parseFloat(window.getComputedStyle(el.parentElement || el).fontSize) || 15.4;
-      const natW = glyphTextEmWidth(el.dataset.en || '', false) * fontPx;
-      if (lockPx > 0 && natW > lockPx) {
-        const trackScale = Math.max(0.86, lockPx / natW);
+      if (!inTopBar || !lockPx) return { trackScale: 1, fontSize: '' };
+      const glyphText = el.dataset.glyph || '';
+      const natW = glyphTextEmWidth(glyphText, false) * fontPx;
+      if (natW > lockPx) {
+        const trackScale = Math.max(0.84, lockPx / natW);
         const trackedW = natW * trackScale;
-        const fontSize = trackedW > lockPx ? `${Math.max(0.78, lockPx / trackedW).toFixed(3)}em` : '';
+        const fontSize = trackedW > lockPx ? `${Math.max(0.76, lockPx / trackedW).toFixed(3)}em` : '';
         return { trackScale, fontSize };
       }
       return { trackScale: 1, fontSize: '' };
     }
 
-    function setNavGlyphImmediate(el) {
-      const prevTimer = activeTimers.get(el);
-      if (prevTimer) {
-        clearInterval(prevTimer);
-        activeTimers.delete(el);
-      }
-      const pend = termRestoreTimers.get(el);
-      if (pend) {
-        clearTimeout(pend);
-        termRestoreTimers.delete(el);
-      }
-      if (!el.style.getPropertyValue('--strut-ff')) captureStrut(el);
-      el.dataset.active = '0';
-      const { trackScale, fontSize } = computeNavTrackScale(el);
+    function applyNavSizes() {
+      const isDesktop = window.innerWidth > 1120;
+      labels.forEach((el) => {
+        const { fontPx, rawLabelW, natGlyphW } = measureLabelMetrics(el);
+        const inTopBar = !el.closest('.nav-submenu') && isDesktop;
+        if (inTopBar) {
+          const lockPx = Math.ceil(Math.max(rawLabelW, 1));
+          el.style.setProperty('--nav-lock-w', `${lockPx}px`);
+          el.dataset.lockPx = String(lockPx);
+          el.dataset.fontPx = String(fontPx);
+          if (el.dataset.mode === 'glyph') {
+            const { trackScale, fontSize } = computeNavGlyphFit(el, lockPx, fontPx);
+            el.style.fontSize = fontSize;
+            const slots = ensureGlyphSlots(el, el.dataset.glyph || '', trackScale);
+            const gText = el.dataset.glyph || '';
+            for (let i = 0; i < gText.length; i++) {
+              if (gText[i] !== ' ') slots[i].textContent = gText[i];
+            }
+          }
+        } else {
+          el.style.removeProperty('--nav-lock-w');
+          el.dataset.lockPx = String(Math.ceil(Math.max(rawLabelW, natGlyphW)));
+          el.dataset.fontPx = String(fontPx);
+          if (el.dataset.mode === 'glyph') {
+            el.style.fontSize = '';
+            const slots = ensureGlyphSlots(el, el.dataset.glyph || '', 1);
+            const gText = el.dataset.glyph || '';
+            for (let i = 0; i < gText.length; i++) {
+              if (gText[i] !== ' ') slots[i].textContent = gText[i];
+            }
+          }
+        }
+      });
+
+      navEl.querySelectorAll('.nav-submenu').forEach((menu) => {
+        if (!isDesktop) {
+          menu.style.removeProperty('--submenu-min-w');
+          return;
+        }
+        let maxW = 0;
+        menu.querySelectorAll('.nav-sublink').forEach((link) => {
+          const lbl = link.querySelector('.gazu-nav-label');
+          if (!lbl) return;
+          const cs = window.getComputedStyle(link);
+          const padX = (parseFloat(cs.paddingLeft) || 14) + (parseFloat(cs.paddingRight) || 14);
+          const w = parseFloat(lbl.dataset.lockPx) || 0;
+          maxW = Math.max(maxW, w + padX);
+        });
+        if (maxW > 0) {
+          menu.style.setProperty('--submenu-min-w', `${Math.ceil(maxW + 4)}px`);
+        }
+      });
+    }
+
+    function renderStaticGlyph(el) {
+      stopNavTimers(el);
+      const lockPx = parseFloat(el.dataset.lockPx) || 0;
+      const fontPx = parseFloat(el.dataset.fontPx) || 15.4;
+      const { trackScale, fontSize } = computeNavGlyphFit(el, lockPx, fontPx);
+      el.dataset.mode = 'glyph';
       el.classList.remove('is-fading');
-      el.classList.add('is-glyph', 'is-nav-glyph');
+      el.classList.add('is-glyph');
       el.style.fontSize = fontSize;
-      const text = el.dataset.en || '';
-      const slots = ensureGlyphSlots(el, text, trackScale);
-      for (let i = 0; i < text.length; i++) {
-        if (text[i] !== ' ') slots[i].textContent = text[i];
+      const gText = el.dataset.glyph || '';
+      const slots = ensureGlyphSlots(el, gText, trackScale);
+      for (let i = 0; i < gText.length; i++) {
+        if (gText[i] !== ' ') slots[i].textContent = gText[i];
       }
     }
 
     function showNavGlyph(el) {
-      if (el.dataset.active === '0' && el.classList.contains('is-glyph')) return;
-      el.dataset.active = '0';
-      const pend = termRestoreTimers.get(el);
-      if (pend) {
-        clearTimeout(pend);
-        termRestoreTimers.delete(el);
+      if (el.dataset.mode === 'glyph' && el.classList.contains('is-glyph') && !el.classList.contains('is-fading')) {
+        return;
       }
-      const prevTimer = activeTimers.get(el);
-      if (prevTimer) {
-        clearInterval(prevTimer);
-        activeTimers.delete(el);
-      }
-      el.classList.add('is-fading');
-      const t = setTimeout(() => {
-        if (el.dataset.active === '1') return;
-        const { trackScale, fontSize } = computeNavTrackScale(el);
-        el.classList.add('is-glyph', 'is-nav-glyph');
-        el.style.fontSize = fontSize;
-        el.classList.remove('is-fading');
-        scrambleGlyph(el, el.dataset.en || '', 36, false, trackScale);
-        termRestoreTimers.delete(el);
-      }, 100);
-      termRestoreTimers.set(el, t);
+      stopNavTimers(el);
+      el.dataset.mode = 'glyph';
+      const lockPx = parseFloat(el.dataset.lockPx) || 0;
+      const fontPx = parseFloat(el.dataset.fontPx) || 15.4;
+      const { trackScale, fontSize } = computeNavGlyphFit(el, lockPx, fontPx);
+      const gText = el.dataset.glyph || '';
+      el.classList.remove('is-fading');
+      el.classList.add('is-glyph');
+      el.style.fontSize = fontSize;
+      scrambleGlyph(el, gText, 30, false, trackScale);
     }
 
     function revealNavLabel(el) {
-      if (el.dataset.active === '1') return;
-      el.dataset.active = '1';
-      const pend = termRestoreTimers.get(el);
-      if (pend) {
-        clearTimeout(pend);
-        termRestoreTimers.delete(el);
+      if (el.dataset.mode === 'label' && !el.classList.contains('is-glyph') && !el.classList.contains('is-fading')) {
+        return;
       }
-      const prevTimer = activeTimers.get(el);
-      if (prevTimer) {
-        clearInterval(prevTimer);
-        activeTimers.delete(el);
-      }
-      el.classList.add('is-fading');
-      const t = setTimeout(() => {
-        if (el.dataset.active !== '1') return;
-        el.classList.remove('is-glyph');
-        el.style.fontSize = '';
-        el.style.transform = '';
-        el.textContent = el.dataset.zh;
-        el.classList.remove('is-fading');
-        termRestoreTimers.delete(el);
-      }, 90);
-      termRestoreTimers.set(el, t);
+      stopNavTimers(el);
+      el.dataset.mode = 'label';
+      const readable = el.dataset.label || '';
+      const gText = el.dataset.glyph || readable;
+      const lockPx = parseFloat(el.dataset.lockPx) || 0;
+      const fontPx = parseFloat(el.dataset.fontPx) || 15.4;
+      const { trackScale, fontSize } = computeNavGlyphFit(el, lockPx, fontPx);
+
+      // 短暫星軌文隨機跳動解碼 → 精準落定為可讀文字（絕不會卡在半透明）
+      el.classList.remove('is-fading');
+      el.classList.add('is-glyph');
+      el.style.fontSize = fontSize;
+      const slots = ensureGlyphSlots(el, gText, trackScale);
+      let tick = 0;
+      const maxTicks = 4;
+      const timer = setInterval(() => {
+        tick += 1;
+        if (el.dataset.mode !== 'label') {
+          clearInterval(timer);
+          activeTimers.delete(el);
+          return;
+        }
+        if (tick >= maxTicks) {
+          clearInterval(timer);
+          activeTimers.delete(el);
+          el.classList.remove('is-glyph', 'is-fading');
+          el.style.fontSize = '';
+          el.style.transform = '';
+          el.textContent = readable;
+          return;
+        }
+        for (let i = 0; i < gText.length; i++) {
+          if (gText[i] !== ' ') slots[i].textContent = pickScrambleChar(gText[i]);
+        }
+      }, 34);
+      activeTimers.set(el, timer);
     }
 
-    // 先以可讀文字狀態量測原字寬與行高支柱，再立即轉為預設星軌文
-    navTerms.forEach((el) => {
-      captureStrut(el);
-      setNavGlyphImmediate(el);
-    });
-
-    let activeNavTerm = null;
-    navEl.addEventListener('pointerover', (e) => {
-      if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
-      const navItem = e.target.closest('a, .nav-group-btn');
-      if (navItem) {
-        const t = navItem.querySelector('.gazu-term');
-        if (t && t !== activeNavTerm) {
-          if (activeNavTerm) showNavGlyph(activeNavTerm);
-          activeNavTerm = t;
-          revealNavLabel(t);
-        }
-      }
-    });
-
-    navEl.addEventListener('pointerout', (e) => {
-      if (e.pointerType !== 'mouse' || !activeNavTerm) return;
-      const rel = e.relatedTarget;
-      const navItem = activeNavTerm.closest('a, .nav-group-btn');
-      if (!rel || !navItem || !navItem.contains(rel)) {
-        showNavGlyph(activeNavTerm);
-        activeNavTerm = null;
-      }
-    });
-
-    navEl.addEventListener('focusin', (e) => {
-      const navItem = e.target.closest('a, .nav-group-btn');
-      const t = navItem ? navItem.querySelector('.gazu-term') : null;
-      if (t) revealNavLabel(t);
-    });
-
-    navEl.addEventListener('focusout', (e) => {
-      const navItem = e.target.closest('a, .nav-group-btn');
-      const t = navItem ? navItem.querySelector('.gazu-term') : null;
-      if (t && (!e.relatedTarget || !navItem.contains(e.relatedTarget))) {
-        showNavGlyph(t);
-      }
-    });
-
-    navEl.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
-      const navItem = e.target.closest('a, .nav-group-btn');
-      const t = navItem ? navItem.querySelector('.gazu-term') : null;
-      if (t) revealNavLabel(t);
+    // 初次量測並立即呈現預設星軌文；字體載入完成與視窗縮放時自動重新校準寬度
+    applyNavSizes();
+    labels.forEach(renderStaticGlyph);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(applyNavSizes).catch(() => {});
+    }
+    let navResizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (navResizeTimer) clearTimeout(navResizeTimer);
+      navResizeTimer = setTimeout(applyNavSizes, 140);
     }, { passive: true });
+
+    // 每個頁籤獨立綁定 pointerenter / pointerleave / focus / blur，快速滑過絕不互相干擾
+    navEl.querySelectorAll('a, .nav-group-btn').forEach((item) => {
+      const lbl = item.querySelector('.gazu-nav-label');
+      if (!lbl) return;
+      item.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
+        revealNavLabel(lbl);
+      });
+      item.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        // 若該群組選單在手機正處於展開狀態則維持可讀
+        if (item.classList.contains('nav-group-btn') && window.innerWidth <= 1120 && item.closest('.nav-group.is-open')) {
+          return;
+        }
+        showNavGlyph(lbl);
+      });
+      item.addEventListener('focus', () => revealNavLabel(lbl));
+      item.addEventListener('blur', () => showNavGlyph(lbl));
+      item.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
+        if (item.classList.contains('nav-group-btn')) {
+          const grp = item.closest('.nav-group');
+          const willOpen = grp && !grp.classList.contains('is-open');
+          if (willOpen) {
+            revealNavLabel(lbl);
+          } else {
+            showNavGlyph(lbl);
+          }
+        } else {
+          revealNavLabel(lbl);
+        }
+      }, { passive: true });
+    });
   }
 
   function initChineseSentenceOrbital() {
