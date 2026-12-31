@@ -252,7 +252,7 @@ img {
   white-space: nowrap;
   position: relative;
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   transition: color 0.2s ease;
 }
 
@@ -934,6 +934,14 @@ button .gazu-term {
 }
 
 @media (min-width: 1121px) {
+  .site-nav > a,
+  .nav-group-btn {
+    display: inline-flex;
+    align-items: baseline;
+    height: 1.65rem;
+    line-height: 1.5;
+  }
+
   .site-nav > a > .gazu-term,
   .nav-group-btn > .gazu-term {
     display: inline-block;
@@ -951,6 +959,22 @@ button .gazu-term {
   font-size: 1em;
   letter-spacing: 0;
   color: var(--accent);
+}
+
+/* 高度鎖定：星軌文狀態仍保留「原中文字體」的行框支柱（零寬空白字元），盒子高度與基線永遠與原中文相同 */
+.gazu-term.is-glyph::before,
+.gazu-zh-ch.is-glyph::before {
+  content: '\200B';
+  display: inline;
+  font-family: var(--strut-ff, var(--font-sans));
+  font-size: var(--strut-fs, 1em);
+  font-weight: var(--strut-fw, 400);
+  line-height: var(--strut-lh, normal);
+  letter-spacing: 0;
+}
+
+.gazu-term.is-glyph.is-nav-glyph {
+  color: inherit;
 }
 
 .site-nav .gazu-term.is-glyph {
@@ -988,7 +1012,7 @@ button .gazu-term {
 
 .gazu-zh-ch.is-glyph {
   font-family: 'GazuSymbol', var(--font-mono);
-  font-size: 1.04em;
+  font-size: 1em;
   letter-spacing: 0;
   color: var(--accent);
 }

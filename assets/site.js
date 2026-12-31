@@ -693,6 +693,18 @@
     '島上空間': 'ISLAND SPACES',
     '島上居民': 'RESIDENTS',
     '倒吊森林': 'INVERTED WOOD',
+    '光合地表': 'LIGHT PLANE',
+    '光合溫室': 'SOLAR DOME',
+    '呼吸溫室': 'BREATH DOME',
+    '日光環狀線': 'SOLAR RING',
+    '戈茲轉化場': 'CONVERTER',
+    '腐化沼澤': 'DECAY MARSH',
+    '邊界圍欄': 'BORDER FENCE',
+    '邊界瀑布': 'BORDER FALLS',
+    '戈茲河': 'GAZU RIVER',
+    '樹心材': 'HEARTWOOD',
+    '引力裝置': 'GRAVITY CORE',
+    '推進器': 'THRUSTER',
     '大樹溫室': 'TREE DOME',
     '永續循環': 'ECO CYCLE',
     '核心動力': 'CORE DRIVE',
@@ -959,7 +971,7 @@
     const apply = () => {
       const topTerms = navEl.querySelectorAll(':scope > a > .gazu-term, :scope > .nav-group > .nav-group-btn > .gazu-term');
       topTerms.forEach((term) => {
-        if (term.dataset.active === '1') return;
+        if (term.dataset.active === '1' || term.classList.contains('is-nav-glyph')) return;
         term.style.removeProperty('--nav-lock-w');
         const rawLabelW = term.getBoundingClientRect().width;
         if (rawLabelW > 0) {
@@ -969,6 +981,7 @@
 
       const submenus = navEl.querySelectorAll('.nav-submenu');
       submenus.forEach((menu) => {
+        if (menu.querySelector('.is-nav-glyph')) return;
         menu.style.removeProperty('--submenu-min-w');
         const prevVis = menu.style.visibility;
         const prevDisp = menu.style.display;
@@ -1027,6 +1040,14 @@
     return trackScale;
   }
 
+  function captureStrut(el) {
+    const cs = window.getComputedStyle(el);
+    el.style.setProperty('--strut-ff', cs.fontFamily);
+    el.style.setProperty('--strut-fs', cs.fontSize);
+    el.style.setProperty('--strut-fw', cs.fontWeight);
+    el.style.setProperty('--strut-lh', cs.lineHeight);
+  }
+
   function clearLockedGlyphScale(el) {
     el.classList.remove('is-locked');
     el.style.width = '';
@@ -1062,6 +1083,7 @@
     el.classList.add('is-fading');
     const t = setTimeout(() => {
       if (el.dataset.active !== '1') return;
+      captureStrut(el);
       el.classList.add('is-glyph');
       let trackScale = 1;
       if (inTopNavBar && origW > 0) {
@@ -1121,41 +1143,163 @@
     termRestoreTimers.set(el, t);
   }
 
-  function initChineseSentenceOrbital() {
-    const headerEl = document.getElementById('site-header');
-    if (headerEl) {
-      const navEl = headerEl.querySelector('.site-nav');
-      wrapTermsInContainer(navEl);
-      reserveTopNavWidths(navEl);
+  /* ---------- 導覽列頁籤反向邏輯：預設星軌文，接觸／聚焦才轉為可閱讀文字（鎖定原字寬與行高支柱，零跳動） ---------- */
+  function initNavOrbitalTabs(navEl) {
+    if (!navEl) return;
+    wrapTermsInContainer(navEl);
+    reserveTopNavWidths(navEl);
+
+    const navTerms = Array.from(navEl.querySelectorAll('.gazu-term'));
+
+    function computeNavTrackScale(el) {
+      const inTopBar = !el.closest('.nav-submenu') && window.innerWidth > 1120;
+      if (!inTopBar) return { trackScale: 1, fontSize: '' };
+      const lockPx = parseFloat(el.style.getPropertyValue('--nav-lock-w')) || el.getBoundingClientRect().width;
+      const fontPx = parseFloat(window.getComputedStyle(el.parentElement || el).fontSize) || 15.4;
+      const natW = glyphTextEmWidth(el.dataset.en || '', false) * fontPx;
+      if (lockPx > 0 && natW > lockPx) {
+        const trackScale = Math.max(0.86, lockPx / natW);
+        const trackedW = natW * trackScale;
+        const fontSize = trackedW > lockPx ? `${Math.max(0.78, lockPx / trackedW).toFixed(3)}em` : '';
+        return { trackScale, fontSize };
+      }
+      return { trackScale: 1, fontSize: '' };
     }
 
-    const mainEl = document.querySelector('.page-main');
-    if (!mainEl) return;
+    function setNavGlyphImmediate(el) {
+      const prevTimer = activeTimers.get(el);
+      if (prevTimer) {
+        clearInterval(prevTimer);
+        activeTimers.delete(el);
+      }
+      const pend = termRestoreTimers.get(el);
+      if (pend) {
+        clearTimeout(pend);
+        termRestoreTimers.delete(el);
+      }
+      if (!el.style.getPropertyValue('--strut-ff')) captureStrut(el);
+      el.dataset.active = '0';
+      const { trackScale, fontSize } = computeNavTrackScale(el);
+      el.classList.remove('is-fading');
+      el.classList.add('is-glyph', 'is-nav-glyph');
+      el.style.fontSize = fontSize;
+      const text = el.dataset.en || '';
+      const slots = ensureGlyphSlots(el, text, trackScale);
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] !== ' ') slots[i].textContent = text[i];
+      }
+    }
 
-    /* 導覽列單一連結與群組按鈕直接觸發星軌文 */
+    function showNavGlyph(el) {
+      if (el.dataset.active === '0' && el.classList.contains('is-glyph')) return;
+      el.dataset.active = '0';
+      const pend = termRestoreTimers.get(el);
+      if (pend) {
+        clearTimeout(pend);
+        termRestoreTimers.delete(el);
+      }
+      const prevTimer = activeTimers.get(el);
+      if (prevTimer) {
+        clearInterval(prevTimer);
+        activeTimers.delete(el);
+      }
+      el.classList.add('is-fading');
+      const t = setTimeout(() => {
+        if (el.dataset.active === '1') return;
+        const { trackScale, fontSize } = computeNavTrackScale(el);
+        el.classList.add('is-glyph', 'is-nav-glyph');
+        el.style.fontSize = fontSize;
+        el.classList.remove('is-fading');
+        scrambleGlyph(el, el.dataset.en || '', 36, false, trackScale);
+        termRestoreTimers.delete(el);
+      }, 100);
+      termRestoreTimers.set(el, t);
+    }
+
+    function revealNavLabel(el) {
+      if (el.dataset.active === '1') return;
+      el.dataset.active = '1';
+      const pend = termRestoreTimers.get(el);
+      if (pend) {
+        clearTimeout(pend);
+        termRestoreTimers.delete(el);
+      }
+      const prevTimer = activeTimers.get(el);
+      if (prevTimer) {
+        clearInterval(prevTimer);
+        activeTimers.delete(el);
+      }
+      el.classList.add('is-fading');
+      const t = setTimeout(() => {
+        if (el.dataset.active !== '1') return;
+        el.classList.remove('is-glyph');
+        el.style.fontSize = '';
+        el.style.transform = '';
+        el.textContent = el.dataset.zh;
+        el.classList.remove('is-fading');
+        termRestoreTimers.delete(el);
+      }, 90);
+      termRestoreTimers.set(el, t);
+    }
+
+    // 先以可讀文字狀態量測原字寬與行高支柱，再立即轉為預設星軌文
+    navTerms.forEach((el) => {
+      captureStrut(el);
+      setNavGlyphImmediate(el);
+    });
+
     let activeNavTerm = null;
-    document.addEventListener('pointerover', (e) => {
+    navEl.addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
-      const navItem = e.target.closest('.site-nav a, .site-nav .nav-group-btn');
+      const navItem = e.target.closest('a, .nav-group-btn');
       if (navItem) {
         const t = navItem.querySelector('.gazu-term');
         if (t && t !== activeNavTerm) {
-          if (activeNavTerm) deactivateTerm(activeNavTerm);
+          if (activeNavTerm) showNavGlyph(activeNavTerm);
           activeNavTerm = t;
-          activateTerm(t);
+          revealNavLabel(t);
         }
       }
     });
 
-    document.addEventListener('pointerout', (e) => {
+    navEl.addEventListener('pointerout', (e) => {
       if (e.pointerType !== 'mouse' || !activeNavTerm) return;
       const rel = e.relatedTarget;
       const navItem = activeNavTerm.closest('a, .nav-group-btn');
       if (!rel || !navItem || !navItem.contains(rel)) {
-        deactivateTerm(activeNavTerm);
+        showNavGlyph(activeNavTerm);
         activeNavTerm = null;
       }
     });
+
+    navEl.addEventListener('focusin', (e) => {
+      const navItem = e.target.closest('a, .nav-group-btn');
+      const t = navItem ? navItem.querySelector('.gazu-term') : null;
+      if (t) revealNavLabel(t);
+    });
+
+    navEl.addEventListener('focusout', (e) => {
+      const navItem = e.target.closest('a, .nav-group-btn');
+      const t = navItem ? navItem.querySelector('.gazu-term') : null;
+      if (t && (!e.relatedTarget || !navItem.contains(e.relatedTarget))) {
+        showNavGlyph(t);
+      }
+    });
+
+    navEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
+      const navItem = e.target.closest('a, .nav-group-btn');
+      const t = navItem ? navItem.querySelector('.gazu-term') : null;
+      if (t) revealNavLabel(t);
+    }, { passive: true });
+  }
+
+  function initChineseSentenceOrbital() {
+    const headerEl = document.getElementById('site-header');
+    if (headerEl) initNavOrbitalTabs(headerEl.querySelector('.site-nav'));
+
+    const mainEl = document.querySelector('.page-main');
+    if (!mainEl) return;
 
     /* 中文內文：滑鼠圓圈範圍內隨機輕閃星軌文後還原原字（零排版推動、零錯位） */
     const ZH_SHIMMER_SKIP = new Set(['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'OPTION', 'SVG', 'PATH', 'CODE', 'IMG']);
@@ -1214,6 +1358,7 @@
     function flashChar(el, prob, widthPx) {
       if (el.dataset.flashing === '1' || Math.random() > prob) return;
       el.dataset.flashing = '1';
+      captureStrut(el);
       if (widthPx > 0) {
         const ls = Math.max(0, parseFloat(window.getComputedStyle(el).letterSpacing) || 0);
         el.style.width = `${widthPx.toFixed(2)}px`;
@@ -1307,11 +1452,7 @@
 
     const headerEl = document.getElementById('site-header');
     const mainEl = document.querySelector('.page-main');
-    if (headerEl) {
-      const navEl = headerEl.querySelector('.site-nav');
-      wrapTermsInContainer(navEl);
-      reserveTopNavWidths(navEl);
-    }
+    if (headerEl) initNavOrbitalTabs(headerEl.querySelector('.site-nav'));
     if (mainEl) wrapTermsInContainer(mainEl);
 
     const RADIUS = 68;
@@ -1322,8 +1463,8 @@
     let pointerX = -9999;
     let pointerY = -9999;
     let rafPending = false;
-    let cachedTerms = Array.from(document.querySelectorAll('.gazu-term'));
-    let cachedPuncts = Array.from(document.querySelectorAll('.gazu-punct'));
+    let cachedTerms = mainEl ? Array.from(mainEl.querySelectorAll('.gazu-term')) : [];
+    let cachedPuncts = mainEl ? Array.from(mainEl.querySelectorAll('.gazu-punct')) : [];
 
     function distToRect(px, py, rect) {
       const dx = Math.max(rect.left - px, 0, px - rect.right);
@@ -1346,20 +1487,6 @@
           continue;
         }
         const d = distToRect(pointerX, pointerY, rect);
-        if (el.closest('.site-nav')) {
-          const navItem = el.closest('a, .nav-group-btn');
-          const hit = navItem ? distToRect(pointerX, pointerY, navItem.getBoundingClientRect()) === 0 : d === 0;
-          if (hit) {
-            if (!activeTerms.has(el)) {
-              activeTerms.add(el);
-              activateTerm(el);
-            }
-          } else if (activeTerms.has(el)) {
-            activeTerms.delete(el);
-            deactivateTerm(el);
-          }
-          continue;
-        }
         if (d <= RADIUS) {
           if (!activeTerms.has(el)) {
             activeTerms.add(el);
