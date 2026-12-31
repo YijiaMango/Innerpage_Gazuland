@@ -1363,38 +1363,112 @@
       navResizeTimer = setTimeout(applyNavSizes, 140);
     }, { passive: true });
 
-    // 每個頁籤獨立綁定 pointerenter / pointerleave / focus / blur，快速滑過絕不互相干擾
+    // 每個頁籤獨立綁定 pointerenter / pointerleave / focus / blur
+    // 電腦版：滑鼠靠近即顯示可讀文字、單擊直接跳轉
+    // 手機／觸控：第 1 下只解碼顯示可讀文字（不跳轉），第 2 下再點擊同一頁籤才觸發跳轉
+    const coarseMedia = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
+    const isTouchTap = (e) => {
+      if (e && e.pointerType) return e.pointerType !== 'mouse';
+      return lastPointerType !== 'mouse' || !!(coarseMedia && coarseMedia.matches);
+    };
+    let lastPointerType = 'mouse';
+
+    function resetTouchArmed(exceptItem) {
+      navEl.querySelectorAll('a[data-touch-armed="1"]').forEach((a) => {
+        if (a === exceptItem) return;
+        delete a.dataset.touchArmed;
+        const l = a.querySelector('.gazu-nav-label');
+        if (l) showNavGlyph(l);
+      });
+    }
+
+    function resetAllNavOnClose() {
+      navEl.querySelectorAll('a[data-touch-armed="1"]').forEach((a) => delete a.dataset.touchArmed);
+      labels.forEach((l) => showNavGlyph(l));
+    }
+
+    const menuToggle = document.querySelector('.nav-toggle');
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        if (!navEl.classList.contains('is-open')) {
+          resetAllNavOnClose();
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.site-nav')) {
+        resetTouchArmed(null);
+        navEl.querySelectorAll('.nav-group-btn').forEach((ob) => {
+          if (!ob.closest('.nav-group.is-open')) {
+            const ol = ob.querySelector('.gazu-nav-label');
+            if (ol) showNavGlyph(ol);
+          }
+        });
+      }
+    });
+
     navEl.querySelectorAll('a, .nav-group-btn').forEach((item) => {
       const lbl = item.querySelector('.gazu-nav-label');
       if (!lbl) return;
+
       item.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
         revealNavLabel(lbl);
       });
       item.addEventListener('pointerleave', (e) => {
         if (e.pointerType !== 'mouse') return;
-        // 若該群組選單在手機正處於展開狀態則維持可讀
         if (item.classList.contains('nav-group-btn') && window.innerWidth <= 1120 && item.closest('.nav-group.is-open')) {
           return;
         }
         showNavGlyph(lbl);
       });
-      item.addEventListener('focus', () => revealNavLabel(lbl));
-      item.addEventListener('blur', () => showNavGlyph(lbl));
+      item.addEventListener('focus', () => {
+        if (lastPointerType === 'mouse') revealNavLabel(lbl);
+      });
+      item.addEventListener('blur', () => {
+        if (item.dataset.touchArmed === '1') return;
+        if (item.classList.contains('nav-group-btn') && item.closest('.nav-group.is-open')) return;
+        showNavGlyph(lbl);
+      });
       item.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse' || body.classList.contains('is-admin') || isTransitioning) return;
-        if (item.classList.contains('nav-group-btn')) {
+        lastPointerType = e.pointerType || 'touch';
+      }, { passive: true });
+
+      if (item.classList.contains('nav-group-btn')) {
+        item.addEventListener('click', () => {
+          if (!isTouchTap(null)) return;
           const grp = item.closest('.nav-group');
-          const willOpen = grp && !grp.classList.contains('is-open');
-          if (willOpen) {
+          const isNowOpen = grp && grp.classList.contains('is-open');
+          // 切換群組時收起其他群組標籤與已武裝子連結
+          navEl.querySelectorAll('.nav-group-btn').forEach((ob) => {
+            if (ob === item) return;
+            const ol = ob.querySelector('.gazu-nav-label');
+            if (ol) showNavGlyph(ol);
+          });
+          resetTouchArmed(null);
+          if (isNowOpen) {
             revealNavLabel(lbl);
           } else {
             showNavGlyph(lbl);
           }
-        } else {
-          revealNavLabel(lbl);
-        }
-      }, { passive: true });
+        });
+      } else {
+        // 一般連結（頂排「戈茲」與所有下拉子連結）：觸控兩段式
+        item.addEventListener('click', (e) => {
+          if (body.classList.contains('is-admin') || isTransitioning) return;
+          if (!isTouchTap(e)) return;
+          if (item.dataset.touchArmed !== '1') {
+            e.preventDefault();
+            e.stopPropagation();
+            resetTouchArmed(item);
+            item.dataset.touchArmed = '1';
+            revealNavLabel(lbl);
+          } else {
+            delete item.dataset.touchArmed;
+          }
+        });
+      }
     });
   }
 

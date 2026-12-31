@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gazuland</title>
+  <meta name="description" content="漂流許久的宇宙孤島，與豐富的生態和島民交互共生、在平衡中延續。">
+  <meta name="theme-color" content="#f6f4ef">
+  <link rel="canonical" href="https://yijiamango.github.io/Innerpage_Gazuland/">
+  <meta property="og:site_name" content="Gazuland">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gazuland">
+  <meta property="og:description" content="漂流許久的宇宙孤島，與豐富的生態和島民交互共生、在平衡中延續。">
+  <meta property="og:url" content="https://yijiamango.github.io/Innerpage_Gazuland/">
+  <meta property="og:image" content="https://yijiamango.github.io/Innerpage_Gazuland/assets/gazuland-logo-og.jpg">
+  <link rel="icon" href="favicon.ico?v=1" type="image/x-icon">
+  <link rel="preload" href="Gazu-Symbol.woff2?v=5" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=82">
+<script>try{localStorage.setItem('gazu_lang_manual','zh');sessionStorage.setItem('gazu_geo_checked','1');}catch(_){}</script></head>
+<body data-root="./" data-page="home">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <section class="home-hero home-hero-text">
+      <div>
+        <h1 class="home-title" data-cms="home.title">戈茲島</h1>
+        <div class="home-lead" data-cms="home.lead">
+          戈茲島（Gazuland）是一艘漂浮於宇宙中的太空船，船體結構依附在如月球般的小型星體之上，兼具高科技航行、能源設備與完整的生態系統。雖被稱為「島」，它其實是一個能量穩定的可控漂浮空間站——不再進行高能量的時空跳躍，而是與島民在平衡中延續。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/site.js?v=78"></script>
+  <script src="assets/cms.js?v=27"></script>
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const results = [];
+    const assert = (name, ok, detail) => results.push((ok ? 'PASS' : 'FAIL') + ' ' + name + (detail ? ' :: ' + detail : ''));
+
+    // Intercept final navigation click so page doesn't unload during test
+    let navTriggered = 0;
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.site-nav a') && !e.defaultPrevented) {
+        navTriggered += 1;
+        e.preventDefault();
+      }
+    });
+
+    const nav = document.querySelector('.site-nav');
+    const toggle = document.querySelector('.nav-toggle');
+    toggle.click(); // open mobile menu
+    const spaceBtn = nav.querySelectorAll('.nav-group-btn')[0];
+    const spaceLbl = spaceBtn.querySelector('.gazu-nav-label');
+    const treeLink = nav.querySelector('a[href*="tree/"]');
+    const treeLbl = treeLink.querySelector('.gazu-nav-label');
+    const spacesLink = nav.querySelector('a[href*="spaces/"]');
+    const spacesLbl = spacesLink.querySelector('.gazu-nav-label');
+
+    // 1. Mobile touch tap group btn -> opens & reveals readable label
+    spaceBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    spaceBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    assert('mobile group tap1 opens', spaceBtn.closest('.nav-group').classList.contains('is-open'));
+    assert('mobile group tap1 sets label mode', spaceLbl.dataset.mode === 'label', 'mode=' + spaceLbl.dataset.mode);
+
+    // 2. Mobile touch tap1 on tree/ link -> prevented & armed
+    treeLink.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    const ev1 = new MouseEvent('click', { bubbles: true, cancelable: true });
+    treeLink.dispatchEvent(ev1);
+    assert('mobile link tap1 prevented', ev1.defaultPrevented === true && navTriggered === 0, 'nav=' + navTriggered);
+    assert('mobile link tap1 armed & mode=label', treeLink.dataset.touchArmed === '1' && treeLbl.dataset.mode === 'label');
+
+    // 3. Mobile touch tap1 on different link (spaces/) -> disarms tree/, arms spaces/, prevented
+    spacesLink.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    const ev2 = new MouseEvent('click', { bubbles: true, cancelable: true });
+    spacesLink.dispatchEvent(ev2);
+    assert('mobile other link tap1 prevented', ev2.defaultPrevented === true && navTriggered === 0);
+    assert('mobile previous link disarmed & glyph', !treeLink.dataset.touchArmed && treeLbl.dataset.mode === 'glyph');
+    assert('mobile new link armed & label', spacesLink.dataset.touchArmed === '1' && spacesLbl.dataset.mode === 'label');
+
+    // 4. Mobile touch tap2 on same link (spaces/) -> allowed to navigate!
+    spacesLink.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    const ev3 = new MouseEvent('click', { bubbles: true, cancelable: true });
+    spacesLink.dispatchEvent(ev3);
+    assert('mobile link tap2 navigates', navTriggered === 1 && !spacesLink.dataset.touchArmed, 'nav=' + navTriggered);
+
+    // 5. Desktop mouse hover + single click -> immediate navigate
+    const homeLink = nav.querySelector(':scope > a');
+    const homeLbl = homeLink.querySelector('.gazu-nav-label');
+    homeLink.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }));
+    homeLink.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    const ev4 = new MouseEvent('click', { bubbles: true, cancelable: true });
+    homeLink.dispatchEvent(ev4);
+    assert('desktop hover reveals immediately', homeLbl.dataset.mode === 'label');
+    assert('desktop single click navigates immediately', navTriggered === 2, 'nav=' + navTriggered);
+
+    const out = document.createElement('pre');
+    out.id = 'test-out';
+    out.style.cssText = 'position:fixed;left:8px;top:8px;right:8px;font:12px monospace;background:#fff;border:1px solid #333;padding:10px;z-index:99999;white-space:pre-wrap;line-height:1.5';
+    out.textContent = results.join('\n');
+    document.body.appendChild(out);
+  }, 400);
+});
+</script></body>
+</html>
